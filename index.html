@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>WMS 3B — v14.8 · Transportadora da NF automática via CSV</title>
+  <title>WMS 3B — v14.10 · Reservas alinhadas ao estoque em tempo real</title>
   <style id="v14-7-importa">
     /* v14.7 — prévia de importação: linhas com SKU já cadastrado são ignoradas */
     .csv-linha-ignorada{background:#fffbea}
@@ -2313,7 +2313,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   </style>
   <style id="v14-design-system">
     /* =========================================================
-       WMS 3B · v14.8 — TRANSPORTADORA DA NF AUTOMÁTICA VIA CSV + IMPORTAÇÃO IGNORA SKUS JÁ CADASTRADOS
+       WMS 3B · v14.10 — RESERVAS ALINHADAS AO ESTOQUE EM TEMPO REAL (POSIÇÃO ZERADA NUNCA MAIS APARECE NA LISTA)
        (SKU é a única chave de unicidade; TAG/EAN/descrição podem repetir)
        1) Manrope único · escala tipográfica com piso de 11px
        2) Zebra Sankhya · pills de status semânticas
@@ -3863,36 +3863,75 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       msg('Erro ao carregar endereços: ' + error.message, 'err');
     }
   }
+  // v14.9 — colunas e mapeamento compartilhados entre a carga completa e a
+  // carga parcial (por produto) do estoque.
+  const ESTOQUE_LOCAL_SELECT='quantidade,atualizado_em,produtos!inner(id,sku,tag,descricao,unidade_medida,ativo),enderecos!inner(id,codigo,codigo_curto,tipo,rua,coluna,linha,posicao,descricao,ativo)';
+
+  function mapearLinhaEstoqueLocal(x){
+    return {
+      produto_id: x.produtos?.id,
+      sku: x.produtos?.sku,
+      tag: x.produtos?.tag,
+      produto: x.produtos?.descricao,
+      unidade_medida: x.produtos?.unidade_medida,
+      endereco_id: x.enderecos?.id,
+      endereco: x.enderecos?.codigo,
+      endereco_curto: x.enderecos?.codigo_curto || x.enderecos?.codigo,
+      tipo_endereco: x.enderecos?.tipo || 'PORTA_PALETE',
+      rua: x.enderecos?.rua,
+      coluna: x.enderecos?.coluna,
+      linha: x.enderecos?.linha,
+      posicao: x.enderecos?.posicao,
+      quantidade: x.quantidade,
+      atualizado_em: x.atualizado_em
+    };
+  }
+
   async function loadEstoque(){
     try{
       const rows = await carregarTodasPaginasTabela(
         'estoque_local',
-        'quantidade,atualizado_em,produtos!inner(id,sku,tag,descricao,unidade_medida,ativo),enderecos!inner(id,codigo,codigo_curto,tipo,rua,coluna,linha,posicao,descricao,ativo)',
+        ESTOQUE_LOCAL_SELECT,
         'atualizado_em',
         {ascending:false}
       );
-      state.estoque = rows.map(x => ({
-        produto_id: x.produtos?.id,
-        sku: x.produtos?.sku,
-        tag: x.produtos?.tag,
-        produto: x.produtos?.descricao,
-        unidade_medida: x.produtos?.unidade_medida,
-        endereco_id: x.enderecos?.id,
-        endereco: x.enderecos?.codigo,
-        endereco_curto: x.enderecos?.codigo_curto || x.enderecos?.codigo,
-        tipo_endereco: x.enderecos?.tipo || 'PORTA_PALETE',
-        rua: x.enderecos?.rua,
-        coluna: x.enderecos?.coluna,
-        linha: x.enderecos?.linha,
-        posicao: x.enderecos?.posicao,
-        quantidade: x.quantidade,
-        atualizado_em: x.atualizado_em
-      }));
+      state.estoque = rows.map(mapearLinhaEstoqueLocal);
+      renderEstoque();
+      renderMapa();
+      // v14.9 — se as pendências de picking já foram calculadas antes,
+      // recalcula com o estoque fresco para não exibir disponibilidade antiga.
+      if(state.pedidoPendenciasPickingAtualizadoEm){
+        atualizarPendenciasPickingPedidos();
+      }
+    }catch(error){
+      console.error(error);
+      msg('Erro ao carregar estoque: ' + error.message, 'err');
+    }
+  }
+
+  // v14.9 — recarrega do banco apenas os saldos dos produtos informados e
+  // substitui as linhas correspondentes em state.estoque. Usado ao abrir um
+  // pedido no picking para nunca exibir posições de estoque desatualizado.
+  async function atualizarEstoqueProdutos(produtoIds){
+    const ids=[...new Set((produtoIds||[]).map(x=>String(x||'').trim()).filter(Boolean))];
+    if(!ids.length) return;
+    try{
+      const rows=await carregarTodasPaginasTabela(
+        'estoque_local',
+        ESTOQUE_LOCAL_SELECT,
+        'atualizado_em',
+        {ascending:false},
+        q=>q.in('produto_id',ids)
+      );
+      state.estoque=[
+        ...state.estoque.filter(x=>!ids.includes(String(x.produto_id))),
+        ...rows.map(mapearLinhaEstoqueLocal)
+      ];
       renderEstoque();
       renderMapa();
     }catch(error){
       console.error(error);
-      msg('Erro ao carregar estoque: ' + error.message, 'err');
+      msg('Erro ao atualizar o estoque dos itens do pedido: '+error.message,'err');
     }
   }
 
@@ -4547,6 +4586,9 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       await analisarMovimentosCigam();
       await conciliacaoAutomaticaTodasNfs();
+      // v14.9 — a conciliação automática baixa estoque; recarrega para
+      // mapa/estoque/picking refletirem as saídas já conciliadas.
+      await loadEstoque();
       await carregarSaidasCigamPendentes();
     }catch(err){
       console.error(err);
@@ -4585,6 +4627,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       // Primeiro tenta fechar automaticamente os casos determinísticos:
       // mesma NF + pedido FINALIZADO + mesmo produto + soma exata do picking.
       await conciliacaoAutomaticaTodasNfs();
+      // v14.9 — a conciliação automática baixa estoque; mantém o snapshot atualizado.
+      await loadEstoque();
 
       const {data,error}=await client
         .from('movimentos_cigam')
@@ -4796,6 +4840,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         data?.status==='CONCILIADO'?'status ok':'status err';
 
       await carregarSaidasCigamPendentes();
+      // v14.9 — a conciliação manual baixa estoque; recarrega o snapshot.
+      await loadEstoque();
     }catch(err){
       console.error(err);
       $('cigMovDialogStatus').textContent='Erro: '+(err.message||err);
@@ -6697,6 +6743,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       await loadPedidos();
       updateKpis();
+      // v14.9 — faturamento/conciliação baixam estoque; recarrega o snapshot.
+      await loadEstoque();
       renderPedidos();
       if(state.nfConsultaCarregada) await carregarConsultaNfsImportadas();
 
@@ -6814,6 +6862,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       await loadPedidos();
       updateKpis();
+      // v14.9 — faturamento/conciliação baixam estoque; recarrega o snapshot.
+      await loadEstoque();
       renderPedidos();
       if(state.nfConsultaCarregada) await carregarConsultaNfsImportadas();
 
@@ -6882,6 +6932,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       await loadPedidos();
       updateKpis();
+      // v14.9 — faturamento/conciliação baixam estoque; recarrega o snapshot.
+      await loadEstoque();
       renderPedidos();
 
       alert('PEDIDO FINALIZADO MANUALMENTE\n\n'+mensagemResumoFaturamento(data));
@@ -7595,8 +7647,12 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       if(!prod) {
         r.erros.push('TAG não cadastrada');
       } else {
-        const locais = state.estoque.filter(x => x.produto_id === r.produto_id);
-        r.semDisponibilidade = locais.length === 0;
+        // v14.10 — disponibilidade real: soma dos saldos do produto
+        // (posição zerada/removida não conta como estoque).
+        const saldo = state.estoque
+          .filter(x => x.produto_id === r.produto_id)
+          .reduce((s,x)=>s+Number(x.quantidade||0),0);
+        r.semDisponibilidade = saldo <= 0;
       }
     });
 
@@ -8439,6 +8495,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       await loadPedidos();
       updateKpis();
+      // v14.9 — faturamento/conciliação baixam estoque; recarrega o snapshot.
+      await loadEstoque();
       renderPedidos();
       await carregarConsultaNfsImportadas();
 
@@ -8492,13 +8550,14 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   }
 
   // v12.0: ordemOpts opcional (ex.: {ascending:false}) mantendo chamadas antigas.
-  async function carregarTodasPaginasTabela(tabela,select,ordemCampo,ordemOpts){
+  async function carregarTodasPaginasTabela(tabela,select,ordemCampo,ordemOpts,aplicarFiltros){
     const rows=[];
     const pagina=1000;
     let inicio=0;
 
     while(true){
       let q=client.from(tabela).select(select);
+      if(typeof aplicarFiltros==='function') q=aplicarFiltros(q);
       if(ordemCampo) q=q.order(ordemCampo,ordemOpts||{ascending:true});
       q=q.range(inicio,inicio+pagina-1);
 
@@ -8888,6 +8947,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       await loadPedidos();
       updateKpis();
+      // v14.9 — faturamento/conciliação baixam estoque; recarrega o snapshot.
+      await loadEstoque();
       renderPedidos();
       await carregarConsultaNfsImportadas();
 
@@ -10107,6 +10168,10 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       String(state.configuracoes.reservar_estoque_automaticamente||'false').toLowerCase()==='true';
     const reservaAtiva=reservaConfigurada && !parcial;
 
+    // v14.9 — estoque sempre fresco: recarrega do banco os saldos dos
+    // produtos deste pedido antes de montar as posições de coleta.
+    await atualizarEstoqueProdutos(itensPicking.map(i=>i.produto_id));
+
     let reservasPedido=[];
 
     if(reservaAtiva){
@@ -10130,13 +10195,22 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       if(reservaAtiva){
         const resItem=reservasPedido.filter(r=>String(r.produto_id)===String(i.produto_id));
 
-        const locais=resItem
-          .filter(r=>r.endereco_id)
+        // v14.10 — a posição só aparece se ainda existe saldo físico nela.
+        // Reserva apontando para posição zerada/removida não é mais exibida:
+        // a quantidade reservada passa a contar como FALTANTE.
+        const comEndereco=resItem.filter(r=>r.endereco_id);
+        const saldoNaPosicao=r=>{
+          const est=state.estoque.find(x=>
+            String(x.endereco_id)===String(r.endereco_id) &&
+            String(x.produto_id)===String(i.produto_id)
+          );
+          return est && Number(est.quantidade||0)>0 ? est : null;
+        };
+
+        const locais=comEndereco
+          .filter(r=>saldoNaPosicao(r))
           .map(r=>{
-            const est=state.estoque.find(x=>
-              String(x.endereco_id)===String(r.endereco_id) &&
-              String(x.produto_id)===String(i.produto_id)
-            );
+            const est=saldoNaPosicao(r);
             const end=state.enderecos.find(e=>String(e.id)===String(r.endereco_id));
 
             return {
@@ -10156,13 +10230,16 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
         const faltante=resItem
           .filter(r=>!r.endereco_id)
-          .reduce((s,r)=>s+Number(r.quantidade||0),0);
+          .reduce((s,r)=>s+Number(r.quantidade||0),0)
+          + comEndereco.filter(r=>!saldoNaPosicao(r))
+            .reduce((s,r)=>s+Number(r.quantidade||0),0);
 
         return {...i,locais,faltante_reserva:faltante};
       }
 
+      // v14.9 — só mostra posições com saldo real (não exibe posição zerada).
       const locais=state.estoque
-        .filter(x=>x.produto_id===i.produto_id)
+        .filter(x=>x.produto_id===i.produto_id && Number(x.quantidade||0)>0)
         .sort(compararLocaisPicking);
 
       return {...i,locais,faltante_reserva:0};
@@ -11018,6 +11095,17 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b===btn));
     document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
     $('tab-' + btn.dataset.tab).classList.remove('hidden');
+
+    // v14.9 — abas operacionais recarregam dados ao serem abertas, para
+    // nunca exibirem um estoque desatualizado.
+    const tab=btn.dataset.tab;
+    if(tab==='picking'){
+      if($('pickingPedido')?.value.trim()) montarPicking();
+    }else if(tab==='estoque' || tab==='mapa'){
+      loadEstoque();
+    }else if(tab==='dashboard'){
+      loadEstoque().then(()=>updateKpis());
+    }
   }));
 
   $('loginForm').addEventListener('submit', async e => {
@@ -12639,7 +12727,7 @@ $('produtoBusca').addEventListener('input',()=>{
     }
     const chip = document.createElement('div');
     chip.className = 'tabs-version';
-    chip.textContent = 'WMS 3B · v14.8';
+    chip.textContent = 'WMS 3B · v14.10';
     tabs.appendChild(chip);
   }catch(e){ console.warn('[v12] menu lateral:', e); }
 
@@ -12720,7 +12808,7 @@ $('produtoBusca').addEventListener('input',()=>{
 
 <script id="v14-enhancements">
 /* =====================================================================
-   WMS 3B · v14.8 — TRANSPORTADORA DA NF AUTOMÁTICA VIA CSV + IMPORTAÇÃO IGNORA SKUS JÁ CADASTRADOS
+   WMS 3B · v14.10 — RESERVAS ALINHADAS AO ESTOQUE EM TEMPO REAL (POSIÇÃO ZERADA NUNCA MAIS APARECE NA LISTA)
    1) Pills de status semânticas (mesma cor = mesmo significado)
    2) Menu lateral com ícones SVG por módulo + recolhimento (persistente)
    3) Filtros: toolbar fina acima da tabela (busca + botão Filtros +
