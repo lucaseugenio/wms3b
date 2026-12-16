@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>WMS 3B — v14.10 · Reservas alinhadas ao estoque em tempo real</title>
+  <title>WMS 3B — v15.16 · Cadastro de PESSOAS do CIGAM (aba, import CSV e vínculo por NOME)</title>
   <style id="v14-7-importa">
     /* v14.7 — prévia de importação: linhas com SKU já cadastrado são ignoradas */
     .csv-linha-ignorada{background:#fffbea}
@@ -331,10 +331,6 @@
         font-size:18px;
       }
 
-      #produtoEnderecoResumo{
-        padding:10px !important;
-      }
-
       .kpis{
         grid-template-columns:repeat(2,minmax(0,1fr)) !important;
         gap:8px !important;
@@ -514,18 +510,6 @@
     }
     .estoque-local-chao-duplicado strong{
       color:#92400e !important;
-    }
-    .sugestao-local-card{
-      margin-top:10px;
-      padding:12px;
-      border:1px solid #d1d5db;
-      border-radius:10px;
-      background:#fff;
-    }
-    .sugestao-local-codigo{
-      font-size:24px;
-      font-weight:900;
-      letter-spacing:.03em;
     }
 
   
@@ -1034,9 +1018,13 @@ body{
 }
 
 
-/* ===== V8.0 - Tipografia global ===== */
+/* ===== V8.0 - Tipografia global (v15.14: Inter na tela — legibilidade em tamanhos pequenos; etiquetas impressas mantêm IBM Plex Sans/Manrope) ===== */
 html, body, button, input, select, textarea, table, th, td, label, small, strong, span, div, p, h1, h2, h3, h4, h5, h6 {
-  font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif !important;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif !important;
+}
+/* v15.14 — dígitos tabulares: colunas numéricas das tabelas alinham verticalmente */
+table, th, td {
+  font-variant-numeric: tabular-nums;
 }
 
 
@@ -1359,12 +1347,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   background:#fff;
   object-fit:contain;
 }
-.estoque-toolbar{
-  display:grid;
-  grid-template-columns:1fr;
-  gap:7px;
-}
-.estoque-toolbar button{width:100%}
+/* v15.11 — .estoque-toolbar removido: a barra superior do estoque não existe mais */
 .estoque-export-btn{
   background:#173f56!important;
   color:#fff!important;
@@ -1372,6 +1355,14 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   font-weight:800!important;
 }
 .estoque-export-btn:hover{background:#0f3045!important}
+/* v15.11 — botão de export dentro da barra v14: mesma métrica dos botões da barra */
+.v14-toolbar .estoque-export-btn{
+  padding:7px 14px;
+  border-radius:9px;
+  font-size:12px!important;
+  cursor:pointer;
+  white-space:nowrap;
+}
 
 
 /* ===== V9.3 - edição inline de produtos ===== */
@@ -1637,7 +1628,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   background:#ffe5e1;
   color:#a83b2e;
 }
-.pedido-sort{
+.pedido-sort,.nf-sort{
   border:0!important;
   background:transparent!important;
   padding:0 2px!important;
@@ -1649,8 +1640,8 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   line-height:1!important;
   vertical-align:middle;
 }
-.pedido-sort:hover{color:#173f56!important}
-.pedido-sort.ativo{color:#173f56!important}
+.pedido-sort:hover,.nf-sort:hover{color:#173f56!important}
+.pedido-sort.ativo,.nf-sort.ativo{color:#173f56!important}
 .pedido-data-editor{
   margin:0 0 12px;
   padding:10px;
@@ -1849,7 +1840,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -2054,6 +2045,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
 <style id="v11-8-mov-cigam">
 .tabs button[data-tab="movimentacoesCigam"]::before{content:"⇄"}
+.tabs button[data-tab="configuracoes"]::before{content:"";width:18px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Cpath%20d='M19.4%2015a1.65%201.65%200%200%200%20.33%201.82l.06.06a2%202%200%200%201-2.83%202.83l-.06-.06a1.65%201.65%200%200%200-1.82-.33%201.65%201.65%200%200%200-1%201.51V21a2%202%200%200%201-4%200v-.09a1.65%201.65%200%200%200-1-1.51%201.65%201.65%200%200%200-1.82.33l-.06.06a2%202%200%200%201-2.83-2.83l.06-.06a1.65%201.65%200%200%200%20.33-1.82%201.65%201.65%200%200%200-1.51-1H3a2%202%200%200%201%200-4h.09a1.65%201.65%200%200%200%201.51-1%201.65%201.65%200%200%200-.33-1.82l-.06-.06a2%202%200%200%201%202.83-2.83l.06.06a1.65%201.65%200%200%200%201.82.33h.08a1.65%201.65%200%200%200%201-1.51V3a2%202%200%200%201%204%200v.09a1.65%201.65%200%200%200%201%201.51h.08a1.65%201.65%200%200%200%201.82-.33l.06-.06a2%202%200%200%201%202.83%202.83l-.06.06a1.65%201.65%200%200%200-.33%201.82v.08a1.65%201.65%200%200%200%201.51%201H21a2%202%200%200%201%200%204h-.09a1.65%201.65%200%200%200-1.51%201z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Cpath%20d='M19.4%2015a1.65%201.65%200%200%200%20.33%201.82l.06.06a2%202%200%200%201-2.83%202.83l-.06-.06a1.65%201.65%200%200%200-1.82-.33%201.65%201.65%200%200%200-1%201.51V21a2%202%200%200%201-4%200v-.09a1.65%201.65%200%200%200-1-1.51%201.65%201.65%200%200%200-1.82.33l-.06.06a2%202%200%200%201-2.83-2.83l.06-.06a1.65%201.65%200%200%200%20.33-1.82%201.65%201.65%200%200%200-1.51-1H3a2%202%200%200%201%200-4h.09a1.65%201.65%200%200%200%201.51-1%201.65%201.65%200%200%200-.33-1.82l-.06-.06a2%202%200%200%201%202.83-2.83l.06.06a1.65%201.65%200%200%200%201.82.33h.08a1.65%201.65%200%200%200%201-1.51V3a2%202%200%200%201%204%200v.09a1.65%201.65%200%200%200%201%201.51h.08a1.65%201.65%200%200%200%201.82-.33l.06-.06a2%202%200%200%201%202.83%202.83l-.06.06a1.65%201.65%200%200%200-.33%201.82v.08a1.65%201.65%200%200%200%201.51%201H21a2%202%200%200%201%200%204h-.09a1.65%201.65%200%200%200-1.51%201z'/%3E%3C/svg%3E") center/contain no-repeat}
 .cigmov-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .cigmov-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .cigmov-options label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:10px}
@@ -2142,14 +2134,34 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     font-size:10px;
   }
 
+  /* v14.13 — listagem de NFs sem rolagem horizontal: fonte e padding compactos */
+  #tab-notasFiscais table thead th,
   #nfConsultaTbody td{
-    padding-top:6px;
-    padding-bottom:6px;
+    padding-top:5px;
+    padding-bottom:5px;
+    padding-left:5px;
+    padding-right:5px;
   }
 
   #nfConsultaTbody button{
-    min-height:28px;
-    padding:5px 8px;
+    min-height:20px;
+    padding:2px 5px;
+    font-size:9px;
+  }
+
+  #nfConsultaTbody select{
+    min-height:22px;
+    font-size:10px;
+    padding:1px 4px;
+    min-width:0;
+  }
+  .nf-transp-inline{display:flex;align-items:center;gap:3px}
+  .nf-transp-inline select{flex:1 1 auto;min-width:0}
+  .nf-transp-inline .v15-btn-ic{flex:0 0 auto}
+
+  #nfConsultaTbody td.v14-nf-cliente,
+  #nfConsultaTbody td.v14-nf-pedidos{
+    white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;
   }
 
 
@@ -2315,7 +2327,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     /* =========================================================
        WMS 3B · v14.10 — RESERVAS ALINHADAS AO ESTOQUE EM TEMPO REAL (POSIÇÃO ZERADA NUNCA MAIS APARECE NA LISTA)
        (SKU é a única chave de unicidade; TAG/EAN/descrição podem repetir)
-       1) Manrope único · escala tipográfica com piso de 11px
+       1) Inter na tela (v15.14) · escala tipográfica com piso de 11px
        2) Zebra Sankhya · pills de status semânticas
        3) Menu lateral com ícones SVG + recolhimento
        4) Filtros: toolbar fina + drawer lateral (não espreme a tabela)
@@ -2325,11 +2337,11 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
        a usar o CSS e as fontes originais do app (listas compactas, 1 página).
        ========================================================= */
 
-    /* ---------- 1. Tipografia: Manrope único (SÓ TELA) ---------- */
+    /* ---------- 1. Tipografia: Inter na tela (v15.14 — legibilidade em tamanhos pequenos; etiquetas seguem Manrope/IBM Plex) ---------- */
     @media screen{
       *, html, body, button, input, select, textarea, table, th, td, label, small, strong, span,
       div, p, h1, h2, h3, h4, h5, h6{
-        font-family:'Manrope',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;
+        font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;
       }
       .etq-lbl,.etq-val,.etq-nf,.etq-transp{font-family:'Manrope',Arial,sans-serif!important}
     }
@@ -2417,7 +2429,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       }
       .tabs button[data-tab]::before{content:none!important}
       .v14-ic{width:19px;height:19px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;opacity:.92}
-      .v14-ic svg{width:19px;height:19px;display:block}
+      .v14-ic svg{width:19px;height:19px;display:block;flex:0 0 auto}
       .v14-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .tabs button[data-tab] .v14-label{flex:1 1 auto;text-align:left}
 
@@ -2472,7 +2484,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       color:#2a3b49;cursor:pointer;font-size:12.5px!important;font-weight:700;
       transition:border-color .15s ease, background .15s ease;
     }
-    .v14-filterbtn svg{width:14px;height:14px}
+    .v14-filterbtn svg{width:14px;height:14px;flex:0 0 auto}
     .v14-filterbtn:hover{border-color:#a9bccb;background:#f6f9fb}
     .v14-filterbtn.on{border-color:var(--v14-accent);background:var(--v14-accent-soft);color:var(--v14-accent-strong)}
     .v14-badge{
@@ -2542,7 +2554,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       display:inline-flex;align-items:center;justify-content:center;color:#7d8fa0;flex:0 0 auto;
     }
     .v14-dclose:hover{background:#eef1f4;color:#1b2733}
-    .v14-dclose svg{width:15px;height:15px}
+    .v14-dclose svg{width:15px;height:15px;flex:0 0 auto}
     .v14-drawer-body{flex:1 1 auto;overflow-y:auto;padding:2px 16px 14px;box-sizing:border-box}
     .v14-drawer-foot{flex:0 0 auto;padding:10px 16px 12px;border-top:1px solid var(--v14-line)}
     .v14-dclear{
@@ -2618,6 +2630,305 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       .v14-drawer,.v14-scrim,.v14-chip,.v14-empty,.tabs,.v14-collapsebtn svg{transition:none!important}
     }
   </style>
+<style id="v15-1-sankhya">
+  /* =========================================================
+     v15.1 — Grade no padrão Sankhya OM (modelo aprovado)
+     Linhas compactas + mestre-detalhe com divisor arrastável +
+     paginação + ações em ícones. Mantém a identidade visual do
+     app (navy/laranja v12): usa os tokens --v12-accent.
+     ========================================================= */
+  :root{
+    --v15-acento:var(--v12-accent,#f4692b);
+    --v15-acento-forte:var(--v12-accent-strong,#e05a1f);
+    --v15-suave:var(--v12-accent-soft,#fff1e8);
+    --v15-borda:#ffc9ab;
+    --v15-linha:var(--v12-line,#e4e9ee);
+  }
+
+  /* Linhas compactas (todas as listas) — densidade da grade do OM */
+  th,td{padding:5px 10px;font-size:13px}
+  th{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8b95a3;background:#fbfcfe}
+
+  /* Grade: numeração, chevron, link de identificador e linha selecionada */
+  .v15-grade-wrap{max-height:440px}
+  td.linha-num{color:#9aa3af;font-size:11px;width:34px}
+  a.link-id{color:var(--v15-acento);font-weight:700;text-decoration:none;cursor:pointer}
+  a.link-id:hover{text-decoration:underline}
+  .grade-chev{background:none;border:0;color:#8b95a3;cursor:pointer;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;padding:0}
+  .grade-chev:hover{background:var(--v15-suave);color:var(--v15-acento-forte)}
+  .grade-chev svg{width:13px;height:13px;flex:0 0 auto;transition:transform .15s}
+  tr.linha-aberta .grade-chev svg{transform:rotate(90deg)}
+  tr.linha-sel{background:var(--v15-suave)}
+  tr.linha-sel:hover{background:#ffe3d1}
+  .pedido-status-pill{font-size:9.5px;padding:1px 7px}
+
+  /* Ações por linha: ícones com tooltip (padrão aprovado no modelo) */
+  .pedido-acoes{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  .v15-btn-ic{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;
+    border:1px solid var(--v15-linha);background:#fff;color:#5b6472;cursor:pointer;padding:0}
+  .v15-btn-ic svg{width:13px;height:13px;flex:0 0 auto}
+  .v15-btn-ic:hover{background:var(--v15-suave);color:var(--v15-acento-forte);border-color:var(--v15-borda)}
+  .pedido-excluir-btn.v15-btn-ic:hover,.pedido-cancelar-btn.v15-btn-ic:hover,[data-nf-ignorar].v15-btn-ic:hover{background:#fdeaea;color:var(--v12-err,#c0292e);border-color:#f3c2c6}
+  .pedido-reabrir-btn.v15-btn-ic:hover,[data-nf-reativar].v15-btn-ic:hover{background:var(--v12-ok-soft,#e5f6ec);color:var(--v12-ok,#0f7b3d);border-color:#a7f3d0}
+  .pedido-finalizar-btn.v15-btn-ic,[data-nf-conciliar].v15-btn-ic{background:var(--v15-acento);border-color:var(--v15-acento);color:#fff}
+  .pedido-finalizar-btn.v15-btn-ic:hover,[data-nf-conciliar].v15-btn-ic:hover{background:var(--v15-acento-forte);border-color:var(--v15-acento-forte)}
+
+  /* Painel de detalhe abaixo da grade (mestre-detalhe do OM) */
+  .grade-shell{display:flex;flex-direction:column}
+  .grade-detalhe{height:230px;overflow:auto;background:#fbfcfe;border:1px solid var(--v15-linha);border-top:0;border-radius:0 0 12px 12px;flex:0 0 auto}
+  .grade-detalhe.fechado{display:none}
+  .grade-barra{height:12px;flex:0 0 auto;background:#f1f5fa;border:1px solid var(--v15-linha);border-bottom:0;cursor:row-resize;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none;user-select:none}
+  .grade-barra:hover{background:var(--v15-suave)}
+  .grade-barra .grip{width:38px;height:4px;border-radius:2px;background:#c6cfdb}
+  .grade-barra .grade-painel-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:20px;border:0;border-radius:5px;background:none;color:#8b95a3;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .grade-barra .grade-painel-btn:hover{background:#fff;color:var(--v15-acento-forte)}
+  .grade-barra .grade-painel-btn svg{width:13px;height:13px;transform:rotate(90deg)}
+  .grade-fechada .grade-painel-btn svg{transform:rotate(-90deg)}
+  .painel-vazio{display:flex;align-items:center;justify-content:center;gap:10px;min-height:190px;color:var(--v12-muted,#5f6f7d);font-size:13px}
+  .painel-vazio svg{width:22px;height:22px;color:#f0b28a}
+  .grade-detalhe-conteudo{padding:12px 16px 14px}
+  .v15-grade-wrap+.grade-barra{border-top:1px solid var(--v15-linha)}
+
+  /* Itens no painel de detalhe */
+  .tb-itens{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;border:1px solid var(--v15-linha);border-radius:8px;overflow:hidden}
+  .tb-itens th{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8b95a3;text-align:left;padding:5px 10px;background:#f6f8fb;border-bottom:1px solid var(--v15-linha)}
+  .tb-itens td{padding:5px 10px;border-bottom:1px dashed var(--v15-linha);white-space:nowrap}
+  .tb-itens tr:last-child td{border-bottom:0}
+  /* v15.12 — coluna ESTOQUE do detalhe do pedido: disponível negativo em vermelho */
+  .tb-itens td.est-negativo{color:#b23b32;font-weight:800}
+  /* v15.15 — detalhe do pedido com a MESMA tipografia/espaçamento da lista de cima.
+     Valores EFETIVOS de .pedidos-table na tela (v11 + v15.5): fonte 10px,
+     padding 2px 6px, line-height 1.15; cabeçalho 9px / 3px 6px / 1.05.
+     !important é obrigatório: o v14 tem regras bare td/th com !important
+     (font-size:12.5px; padding:8px 12px) que venceriam regra sem ele. */
+  #pedidosDetalhePainel .grade-detalhe-conteudo{padding:8px 10px 10px!important}
+  #pedidosDetalhePainel .tb-itens{font-size:10px!important}
+  #pedidosDetalhePainel .tb-itens th{font-size:9px!important;padding:3px 6px!important;line-height:1.05!important}
+  #pedidosDetalhePainel .tb-itens td{font-size:10px!important;padding:2px 6px!important;line-height:1.15!important}
+  #pedidosDetalhePainel .tb-itens tfoot td{font-size:10px!important;padding:4px 6px!important}
+
+  /* ===== v15.16 — PESSOAS (cadastro CIGAM) ===== */
+  .tabs button[data-tab="pessoas"]::before{content:"";width:18px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2021v-2a4%204%200%200%200-4-4H8a4%204%200%200%200-4%204v2'/%3E%3Ccircle%20cx='12'%20cy='7'%20r='4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2021v-2a4%204%200%200%200-4-4H8a4%204%200%200%200-4%204v2'/%3E%3Ccircle%20cx='12'%20cy='7'%20r='4'/%3E%3C/svg%3E") center/contain no-repeat}
+  .pessoas-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+  .pessoas-toolbar>input{flex:1 1 240px;min-width:200px;min-height:30px;padding:5px 10px;font-size:12px}
+  .pessoas-toolbar>select{min-height:30px;padding:5px 8px;font-size:11.5px;border-radius:8px;flex:0 1 auto;max-width:300px}
+  .pessoas-toolbar>button{min-height:30px}
+  #tab-pessoas .pedidos-table tbody tr{cursor:pointer}
+  #tab-pessoas .pedidos-table tbody tr.pessoa-sel td{background:var(--v15-suave)}
+  .itens-titulo{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8b95a3;text-transform:uppercase;margin:0 0 8px}
+
+  /* Rodapé da grade: contador de registros + paginação completa */
+  .grade-foot{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:12px;color:var(--v12-muted,#5f6f7d);border:1px solid var(--v15-linha);border-top:0;border-radius:0 0 12px 12px;flex-wrap:wrap;background:#fff}
+  .grade-foot:empty{display:none}
+  .grade-foot-spacer{flex:1}
+  .pag-grade{display:flex;gap:4px;align-items:center}
+  .pag-grade button{min-width:28px;height:28px;border-radius:7px;border:1px solid var(--v15-linha);background:#fff;color:var(--v12-muted,#5f6f7d);font-size:12px;font-weight:600;cursor:pointer;padding:0 8px}
+  .pag-grade button:hover:not(:disabled){background:var(--v15-suave);color:var(--v15-acento-forte)}
+  .pag-grade button.cur{background:var(--v15-acento);border-color:var(--v15-acento);color:#fff}
+  .pag-grade button:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Sub-abas internas da seção (pedidos: lista × importações) */
+  .v15-subabas{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+  .v15-subaba{border:1px solid var(--v15-linha);background:#fff;color:#5b6472;font-size:12px;font-weight:800;letter-spacing:.06em;padding:9px 18px;border-radius:999px;cursor:pointer}
+  .v15-subaba:hover{background:var(--v15-suave);color:var(--v15-acento-forte);border-color:var(--v15-borda)}
+  .v15-subaba.ativa{background:var(--v15-acento);border-color:var(--v15-acento);color:#fff}
+
+  /* Filtros de status recolhíveis (um único filtro visível na lista) */
+  .v15-status-detalhe{margin-top:10px;border:1px solid var(--v15-linha);border-radius:10px;background:#fbfcfe}
+  .v15-status-detalhe>summary{cursor:pointer;list-style:none;padding:9px 14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#8b95a3;display:flex;align-items:center;gap:8px;user-select:none}
+  .v15-status-detalhe>summary::-webkit-details-marker{display:none}
+  .v15-status-detalhe>summary::before{content:"▸";font-size:10px;transition:transform .15s}
+  .v15-status-detalhe[open]>summary::before{transform:rotate(90deg)}
+  .v15-status-detalhe .pedido-filtros-status{margin:0!important;padding:4px 14px 12px;border-top:1px dashed var(--v15-linha)}
+
+  /* =========================================================
+     v15.3 — Tela cheia padrão Sankhya: sem rolagem da página.
+     O .wrap ocupa a altura toda da janela; cada aba rola dentro
+     de si. Nas grades mestre-detalhe (pedidos e NFs) a lista e o
+     painel de itens ficam em janelas separadas, cada uma com a
+     sua barra de rolagem, e a grade preenche o espaço restante.
+     ========================================================= */
+  @media (min-width:901px){
+    body{overflow:hidden}
+    .wrap{
+      height:100vh;box-sizing:border-box;
+      display:flex;flex-direction:column;overflow:hidden;
+      padding:88px 24px 20px!important;
+    }
+    .tab.panel{
+      flex:1 1 auto;min-height:0;
+      display:flex;flex-direction:column;
+      overflow-y:auto;margin-bottom:0!important;
+    }
+    .tab.dashboard-shell{flex:1 1 auto;min-height:0;overflow-y:auto;margin-bottom:0!important}
+    /* O #appView fica entre o .wrap e as seções: ele precisa ser o elo
+       flex da cadeia para as alturas se restringirem de verdade */
+    #appView{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+
+    /* Abas com grade mestre-detalhe: a aba não rola; as janelas rolam */
+    #tab-pedidos,#tab-notasFiscais{overflow:hidden}
+    #tab-pedidos>*,#tab-notasFiscais>*{flex:0 0 auto}
+    #v15-pedidos-lista{flex:1 1 auto;min-height:0}
+    #v15-pedidos-lista{display:flex;flex-direction:column;overflow:hidden}
+    #v15-pedidos-lista>*{flex:0 0 auto}
+    #pedidosGradeShell,#nfGradeShell{flex:1 1 auto;min-height:0}
+    /* v15.9 — filtro na mesma linha (busca + situação), como nos pedidos */
+    #tab-notasFiscais .v15-filtro-linha{margin:12px 0 0}
+    #tab-notasFiscais .v15-filtro-linha>input{min-height:30px!important;padding:5px 10px!important;font-size:12px!important}
+    #tab-notasFiscais .v15-filtro-linha>select{min-height:30px!important;padding:5px 12px!important;font-size:11px!important;flex:0 1 auto;width:auto;min-width:150px;border-radius:8px}
+    /* v15.8 — box de consulta NF estica e a grade preenche o resto */
+    #tab-notasFiscais .cigam-relatorio-box{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    #tab-notasFiscais .cigam-relatorio-box>*{flex:0 0 auto}
+    #tab-notasFiscais .cigam-relatorio-box>#nfGradeShell{flex:1 1 auto;min-height:0}
+    #pedidosGradeShell .v15-grade-wrap,#nfGradeShell .v15-grade-wrap{
+      max-height:none;flex:1 1 auto;min-height:0;
+    }
+    .grade-foot{flex:0 0 auto}
+
+    /* Barra de busca v14: acompanha a rolagem interna da aba (não do body) */
+    .v14-toolbar{top:0}
+  }
+
+  /* =========================================================
+     v15.4 — Telas baixas (notebooks 1366×768): a janela da
+     grade nunca desaparece. A lista cresce sobre base flexível
+     (flex-basis 0) com mínimo de 100px; o painel de detalhe
+     cede altura quando a tela é curta (mínimo 84px) e, se mesmo
+     assim não couber, a própria aba rola em vez de esconder o
+     rodapé. Em telas altas o painel mantém os 230px padrão.
+     ========================================================= */
+  @media (min-width:901px){
+    #pedidosGradeShell .v15-grade-wrap,#nfGradeShell .v15-grade-wrap{flex:1 1 0;min-height:100px}
+    .grade-detalhe{flex:0 1 auto;min-height:84px}
+    .grade-foot{padding:5px 12px}
+    #tab-pedidos,#tab-notasFiscais{overflow-y:auto}
+    /* o estouro da lista sobe para a aba (que rola) em vez de ser cortado */
+    #v15-pedidos-lista{overflow:visible}
+  }
+
+  /* =========================================================
+     v15.5 — Compactação geral: topo (52px), menu lateral sem
+     rolagem, filtros de status em linha única (sem colapso),
+     paddings mínimos, linha da lista 1px mais baixa e FILTRO
+     EM TODAS AS COLUNAS da grade de pedidos (linha de filtros
+     fixa logo abaixo do cabeçalho).
+     ========================================================= */
+  /* v15.6 — busca + filtros de status + ATUALIZAR PEND. PICKING numa linha */
+  .v15-filtro-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+  .v15-filtro-linha>input{flex:1 1 180px;min-width:150px}
+  /* total no fim da lista de itens do pedido (painel de detalhe) */
+  .tb-itens tfoot td{
+    font-weight:800;font-size:10px;color:#173f56;background:#f6f9fb;
+    border-top:1px solid var(--v15-linha,#d7dfe7);border-bottom:0;
+    padding:4px 10px;white-space:nowrap;
+  }
+
+  @media (min-width:901px){
+    /* --- (8) barra do topo mais baixa --- */
+    body>header{height:52px!important}
+    #logoutBtn{min-height:30px!important;padding:5px 12px!important}
+    .wrap{padding:64px 18px 14px!important}
+    #globalStatus{margin:0 0 8px!important;padding:5px 12px!important;font-size:11px!important}
+
+    /* --- (2) menu lateral: tudo cabe sem rolagem --- */
+    .tabs{padding:2px 8px 2px!important;gap:1px!important}
+    .side-brand{padding:0 4px 2px!important;margin-bottom:2px!important}
+    .official-logo{max-width:44px!important}
+    .tabs-group-label{padding:2px 10px 0!important;font-size:8.5px!important}
+    .tabs button[data-tab]{min-height:23px!important;padding:2px 8px 2px 10px!important;font-size:11px!important;border-radius:6px!important}
+    .v14-ic,.v14-ic svg{width:14px!important;height:14px!important}
+    .v14-collapsebtn{min-height:23px!important;padding:2px 8px!important;font-size:11px!important}
+    .tabs-version{padding:3px 10px 0!important;font-size:9px!important}
+
+    /* --- (1) paddings/margens mínimos em pedidos e NFs --- */
+    #tab-pedidos,#tab-notasFiscais{padding:10px 14px 12px!important;margin-bottom:8px!important}
+    #tab-pedidos>h2,#tab-notasFiscais>h2{margin:0 0 4px!important;font-size:19px!important}
+    #tab-pedidos .v15-grade-wrap{margin-top:8px!important}
+
+    /* --- (1) linha única: busca + chips + botão + resumo truncado --- */
+    #tab-pedidos .v15-filtro-linha>input{min-height:30px!important;padding:5px 10px!important;font-size:12px!important}
+    .v15-status-chips{margin:0!important;padding:2px 6px!important;border-radius:999px}
+    .v15-status-chips label{font-size:10px!important;padding:2px 7px!important}
+    .v15-status-chips input[type="checkbox"]{min-height:0!important;height:13px!important;width:13px!important;margin:0!important;accent-color:#f4692b}
+    #tab-pedidos .v15-filtro-linha>button{min-height:30px!important;padding:5px 12px!important;font-size:10.5px!important;white-space:nowrap}
+    #tab-pedidos .v15-filtro-linha .pedido-picking-resumo{
+      flex:1 1 120px;min-width:0;overflow:hidden;text-overflow:ellipsis;
+      white-space:nowrap;font-size:10.5px;text-align:right;
+    }
+
+    /* --- (4) linhas compactas estilo Sankhya: títulos baixos, linha justa --- */
+    #tab-pedidos .pedidos-table th,#nfGradeShell table th{
+      padding-top:3px!important;padding-bottom:3px!important;line-height:1.05!important;
+    }
+    #tab-pedidos .pedidos-table tbody td,#nfGradeShell table tbody td{
+      padding-top:2px!important;padding-bottom:2px!important;
+    }
+    #tab-pedidos .pedidos-table .v15-btn-ic,#nfGradeShell table .v15-btn-ic{
+      width:20px!important;height:20px!important;border-radius:5px!important;
+    }
+    #tab-pedidos .pedidos-table .v15-btn-ic svg,#nfGradeShell table .v15-btn-ic svg{
+      width:13px!important;height:13px!important;flex:0 0 auto!important;
+    }
+    #tab-pedidos .pedidos-table .grade-chev,#nfGradeShell table .grade-chev{
+      width:18px!important;height:18px!important;
+    }
+    #tab-pedidos .pedidos-table .pedido-status-pill{
+      padding:1px 7px!important;font-size:9px!important;
+    }
+    #nfGradeShell table .v14-pill{
+      padding:1px 7px!important;font-size:10px!important;
+    }
+    #nfGradeShell table input[type="checkbox"]{
+      min-height:0!important;height:13px!important;width:13px!important;margin:0!important;
+    }
+
+    /* --- título do módulo no topo --- */
+    #v15ModuloTitulo{font-size:17px;color:#16324a}
+  }
+
+  /* v15.7 — bolinha de estado no topo (vale também no celular) */
+  #globalStatus{display:none!important}
+  .status-dot{
+    width:12px;height:12px;border-radius:50%;flex:0 0 auto;
+    background:#98a2b3;box-shadow:0 0 0 3px rgba(152,162,179,.16);
+    transition:background .25s,box-shadow .25s;
+  }
+  .status-dot.ok{background:#22a55f;box-shadow:0 0 0 3px rgba(34,165,95,.18)}
+  .status-dot.atualizando{background:#f5b301;box-shadow:0 0 0 3px rgba(245,179,1,.2);animation:v15-dot-pulse 1s ease-in-out infinite alternate}
+  .status-dot.erro{background:#e2543f;box-shadow:0 0 0 3px rgba(226,84,63,.18)}
+  @keyframes v15-dot-pulse{from{opacity:.5}to{opacity:1}}
+  #v15ModuloTitulo{
+    flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    margin-right:auto;font-weight:800;
+  }
+  .v15-header-dir{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+
+  /* v15.7 — seção única de importações; títulos dos módulos ficam no topo */
+  section.tab>h2{display:none!important}
+  #tab-importacoes{flex:1 1 auto;min-height:0;overflow-y:auto}
+  .v15-imp-grupo-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#8b95a3;text-transform:uppercase;margin:16px 0 8px}
+  #tab-importacoes .cigam-relatorio-box{margin-bottom:14px}
+
+  @media (max-width:640px){
+    th,td{padding:8px 9px}
+    .grade-detalhe{height:auto;max-height:55vh}
+  }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-picking" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-dollar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8M12 6v2m0 8v2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  </defs>
+</svg>
 </head>
 <body>
 <header>
@@ -2625,9 +2936,13 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     <h1>WMS 3B</h1>
     <small>Estoque • Endereçamento • Pedidos • Conferência</small>
   </div>
-  <div id="sessionBox" class="hidden">
-    <span id="userEmail" style="margin-right:10px"></span>
-    <button id="logoutBtn" class="secondary">Sair</button>
+  <span id="v15ModuloTitulo"></span>
+  <div class="v15-header-dir">
+    <span id="v15StatusDot" class="status-dot" title="Pronto."></span>
+    <div id="sessionBox" class="hidden">
+      <span id="userEmail" style="margin-right:10px"></span>
+      <button id="logoutBtn" class="secondary">Sair</button>
+    </div>
   </div>
 </header>
 
@@ -2658,6 +2973,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       <button data-tab="produtos" class="secondary">Produtos</button>
       <button data-tab="enderecos" class="secondary">Endereços</button>
       <button data-tab="transportadoras" class="secondary">Transportadoras</button>
+      <button data-tab="pessoas" class="secondary">Pessoas</button>
       <button data-tab="estoque" class="secondary">Estoque</button>
       <button data-tab="movimentacoes" class="secondary">Movimentações</button>
       <button data-tab="movimentacoesCigam" class="secondary">Mov. CIGAM</button>
@@ -2666,9 +2982,11 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       <button data-tab="mapa" class="secondary">Mapa físico</button>
       <button data-tab="picking" class="secondary">Picking</button>
       <button data-tab="pedidos" class="secondary">Pedidos</button>
+      <button data-tab="importacoes" class="secondary">Importações</button>
       <button data-tab="notasFiscais" class="secondary">Notas Fiscais</button>
       <button data-tab="conferencia" class="secondary">Conferência</button>
       <button data-tab="etiquetas" class="secondary">Etiquetas de Envio</button>
+      <button data-tab="configuracoes" class="secondary">Configurações</button>
     </div>
 
     <div id="globalStatus" class="status" role="status" aria-live="polite">Pronto.</div>
@@ -2917,31 +3235,40 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       </div>
     </section>
 
+    <section id="tab-pessoas" class="tab panel hidden">
+      <h2>Pessoas</h2>
+      <p class="muted">Cadastro de pessoas importado da lista do CIGAM. Os pedidos vêm com o cliente por extenso, então o vínculo pedido ↔ pessoa é feito pela coluna <strong>NOME</strong>; o <strong>EMPRESA</strong> é o ID único do CIGAM (usado para atualizar o cadastro na importação). O TIPO mostrado na lista segue a tabela Divisão → Descrição do padrão CIGAM. Importação em <strong>Importações → Cadastros → Pessoas</strong>.</p>
+      <div class="pessoas-toolbar">
+        <input id="pessoasBusca" type="search" placeholder="Buscar por nome, fantasia, CNPJ/CPF, município ou ID..." autocomplete="off">
+        <select id="pessoasFiltroDivisao"><option value="">Todas as divisões</option></select>
+        <button id="pessoasAtualizarBtn" type="button" class="secondary">Atualizar</button>
+      </div>
+      <div class="grade-shell" id="pessoasGradeShell">
+      <div class="table-wrap v15-grade-wrap" style="margin-top:12px">
+        <table class="pedidos-table"><thead><tr>
+          <th style="width:34px">#</th>
+          <th>EMPRESA</th>
+          <th>NOME</th>
+          <th>TIPO</th>
+          <th>FANTASIA</th>
+          <th>CNPJ/CPF</th>
+          <th>Município/UF</th>
+          <th>Fone</th>
+          <th>Pessoa</th>
+          <th>Status</th>
+        </tr></thead><tbody id="pessoasTbody"></tbody></table>
+      </div>
+      <div class="grade-barra" title="Arraste para redimensionar · duplo clique volta ao tamanho padrão"><div class="grip"></div><button type="button" class="grade-painel-btn" title="Recolher/expandir painel de detalhe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chev"/></svg></button></div>
+      <div class="grade-detalhe" id="pessoasDetalhePainel"><div class="grade-detalhe-conteudo"><div class="painel-vazio">Clique em uma pessoa para ver o cadastro completo e os pedidos vinculados por NOME.</div></div></div>
+      <div id="pessoasGradeFoot"></div>
+      </div>
+    </section>
     <section id="tab-estoque" class="tab panel hidden">
       <h2>Estoque por endereço</h2>
-      <div class="grid">
-        <div class="c8"><input id="estoqueBusca" placeholder="Buscar por SKU, TAG, produto ou endereço"></div>
-        <div class="c4">
-          <div class="estoque-toolbar">
-            <button id="recarregarEstoque" class="secondary">Atualizar estoque</button>
-            <button id="exportarEstoqueCsvBtn" type="button" class="estoque-export-btn">EXPORTAR ESTOQUE CSV</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="produtoEnderecoResumo" class="panel" style="margin-top:14px;background:#fafafa">
-        <strong>Consulta rápida por TAG</strong>
-        <div class="grid" style="margin-top:10px">
-          <div class="c6"><input id="consultaTag" placeholder="Digite uma TAG, ex.: 202334"></div>
-          <div class="c3"><button id="consultarTagBtn" class="primary" style="width:100%">Consultar</button></div>
-          <div class="c3"><button id="sugerirLocalBtn" class="secondary" style="width:100%">Sugerir local vazio</button></div>
-        </div>
-        <div id="consultaTagResultado" style="margin-top:12px" class="muted">Digite uma TAG para visualizar os locais ou receber uma sugestão.</div>
-        <div id="sugestaoLocalResultado"></div>
-        <div class="muted" style="margin-top:10px;font-size:12px">
-          Regra: linha D, posições L01–L13 e ruas 14–80 são consideradas posições de chão. O sistema permite duplicidade, mas sinaliza quando a mesma TAG ocupa mais de uma posição de chão.
-        </div>
-      </div>
+      <!-- v15.11 — retirados do topo: busca grande, "Atualizar estoque" e o card
+           Consulta rápida por TAG. O botão de export fica oculto aqui e o motor
+           v14 o move para a linha do filtro da tabela (cfg.toolbarExtraId). -->
+      <button id="exportarEstoqueCsvBtn" type="button" class="estoque-export-btn" style="display:none">EXPORTAR ESTOQUE CSV</button>
 
       <div class="table-wrap" style="margin-top:12px">
         <table><thead><tr><th>SKU</th><th>TAG</th><th>Produto</th><th>Endereço</th><th>Rua</th><th>Coluna</th><th>Linha</th><th>Qtd.</th></tr></thead><tbody id="estoqueTbody"></tbody></table>
@@ -3298,11 +3625,239 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
         <section id="tab-notasFiscais" class="tab panel hidden">
       <h2>Notas Fiscais</h2>
-      <div class="muted" style="margin-bottom:16px">
-        Importação, acompanhamento e conciliação das Notas Fiscais com os pedidos do WMS.
+      <div class="cigam-relatorio-box">
+        <h3 style="margin-top:0">Notas Fiscais importadas — conciliação com pedidos</h3>
+
+        <div class="v15-filtro-linha">
+          <input id="nfConsultaBusca" type="search" placeholder="Buscar NF, cliente ou pedido">
+          <select id="nfConsultaFiltro" aria-label="Filtrar por situação">
+            <option value="PENDENTES" selected>PENDENTES</option>
+            <option value="CONCILIADAS">CONCILIADAS</option>
+            <option value="RETORNO">SEM PEDIDO</option>
+            <option value="IGNORADAS">IGNORADAS</option>
+            <option value="SEM_TRANSPORTADORA">SEM TRANSPORTADORA</option>
+            <option value="TODAS">TODAS</option>
+          </select>
+        </div>
+
+        <div id="nfLoteBarra" class="row-actions" style="margin-top:12px;align-items:flex-end">
+          <div>
+            <label for="nfLoteTransportadora" style="margin-bottom:4px">Transportadora das NFs marcadas</label>
+            <select id="nfLoteTransportadora" style="min-width:230px">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+          <button id="nfLoteAplicarBtn" type="button" class="primary" disabled>Aplicar às marcadas</button>
+          <span id="nfLoteSelecao" class="muted" style="align-self:center">Nenhuma NF marcada — as pendências continuam.</span>
+        </div>
+
+        <div class="grade-shell" id="nfGradeShell">
+        <div class="table-wrap v15-grade-wrap" style="margin-top:10px">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:34px"><input type="checkbox" id="nfLoteCheckTodos" aria-label="Marcar todas as NFs visíveis sem transportadora"></th>
+                <th style="width:34px">#</th>
+                <th>NF <button type="button" class="nf-sort" data-sort-nf="numero_nf" title="Ordenar">↕</button></th>
+                <th>Data <button type="button" class="nf-sort" data-sort-nf="data_nf" title="Ordenar">↕</button></th>
+                <th>Cliente</th>
+                <th>Itens <button type="button" class="nf-sort" data-sort-nf="itens" title="Ordenar">↕</button></th>
+                <th>Valor NF <button type="button" class="nf-sort" data-sort-nf="valor_total" title="Ordenar">↕</button></th>
+                <th>Conciliação <button type="button" class="nf-sort" data-sort-nf="situacao" title="Ordenar">↕</button></th>
+                <th>Tipo <button type="button" class="nf-sort" data-sort-nf="tipo_nota" title="Ordenar">↕</button></th>
+                <th>Pedido(s)</th>
+                <th>Transportadora <button type="button" class="nf-sort" data-sort-nf="transportadora" title="Ordenar">↕</button></th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="nfConsultaTbody">
+              <tr><td colspan="12" class="muted">Consulta ainda não carregada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="nfGradeFoot"></div>
+        </div>
+      </div>
+
+
+    </section>
+
+<section id="tab-pedidos" class="tab panel hidden">
+      <h2>Pedidos</h2>
+
+
+      <div id="v15-pedidos-lista">
+
+      <div class="v15-filtro-linha">
+        <input id="pedidoBusca" placeholder="Buscar número do pedido ou cliente">
+        <div class="pedido-filtros-status v15-status-chips">
+          <label><input type="checkbox" class="pedido-status-filter" value="LIBERADO" checked> LIBERADO</label>
+          <label><input type="checkbox" class="pedido-status-filter" value="FUTURO" checked> FUTURO</label>
+          <label><input type="checkbox" class="pedido-status-filter" value="PARCIAL" checked> PARCIAL</label>
+          <label><input type="checkbox" class="pedido-status-filter" value="CONCLUIDO" checked> CONCLUÍDO</label>
+          <label><input type="checkbox" class="pedido-status-filter" value="CANCELADO" checked> CANCELADO</label>
+        </div>
+        <button id="pedidoAtualizarPendenciasPicking" type="button" class="secondary">ATUALIZAR PEND. PICKING</button>
+        <span id="pedidoPendenciasPickingResumo" class="pedido-picking-resumo muted"></span>
+      </div>
+
+      <div id="pedidoPendenciasDetalhe" class="pedido-pendencias-detalhe hidden">
+        <div class="pedido-pendencias-head">
+          <strong>ITENS PENDENTES PARA PICKING</strong>
+          <span id="pedidoPendenciasDetalheResumo" class="muted"></span>
+          <span class="spacer"></span>
+          <button id="pedidoPendenciasPorPedidoBtn" type="button" class="secondary active">POR PEDIDO</button>
+          <button id="pedidoPendenciasConsolidadoBtn" type="button" class="secondary">CONSOLIDADO</button>
+          <button id="pedidoPendenciasFecharBtn" type="button" class="secondary">FECHAR</button>
+        </div>
+        <div class="pedido-pendencias-content"><div class="table-wrap" style="max-height:52vh"><table class="pedido-pendencias-table"><thead id="pedidoPendenciasThead"></thead><tbody id="pedidoPendenciasTbody"></tbody></table></div></div>
+      </div>
+
+      <div class="grade-shell" id="pedidosGradeShell">
+      <div class="table-wrap v15-grade-wrap" style="margin-top:12px">
+        <table class="pedidos-table"><thead><tr>
+          <th style="width:34px">#</th>
+          <th style="width:30px"></th>
+          <th>Pedido <button class="pedido-sort" data-sort-pedido="numero_pedido" title="Ordenar">↕</button></th>
+          <th>Cliente <button class="pedido-sort" data-sort-pedido="cliente" title="Ordenar">↕</button></th>
+          <th>Cidade/UF <button class="pedido-sort" data-sort-pedido="cidade" title="Ordenar">↕</button></th>
+          <th>Status <button class="pedido-sort" data-sort-pedido="status_visual" title="Ordenar">↕</button></th>
+          <th>Faturamento <button class="pedido-sort" data-sort-pedido="data_faturamento" title="Ordenar">↕</button></th>
+          <th>NF <button class="pedido-sort" data-sort-pedido="numero_nf" title="Ordenar">↕</button></th>
+          <th>Valor do pedido <button class="pedido-sort" data-sort-pedido="valor_pedido" title="Ordenar">↕</button></th>
+          <th title="Quantidade de itens do pedido sem qualquer disponibilidade física no momento da última atualização">PEND. PICKING <button class="pedido-sort" data-sort-pedido="pend_picking" title="Ordenar">↕</button></th>
+          <th>Criado <button class="pedido-sort" data-sort-pedido="criado_em" title="Ordenar">↕</button></th>
+          <th>Ação</th>
+        </tr></thead><tbody id="pedidosTbody"></tbody></table>
+      </div>
+      <div class="grade-barra" id="pedidosDetalheBarra" title="Arraste para redimensionar · duplo clique volta ao tamanho padrão"><div class="grip"></div><button type="button" class="grade-painel-btn" title="Recolher/expandir painel de itens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chev"/></svg></button></div>
+      <div class="grade-detalhe" id="pedidosDetalhePainel"><div class="grade-detalhe-conteudo"><div class="painel-vazio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-picking"/></svg>Clique em um pedido para ver os itens dele aqui embaixo.</div></div></div>
+      <div id="pedidosGradeFoot"></div>
+      </div>      </div>
+
+      </div>
+
+    </section>
+
+    <section id="tab-importacoes" class="tab panel hidden">
+      <h2>Importações</h2>
+      <div class="muted" style="margin-bottom:4px">Importações de pedidos e de notas fiscais em um só lugar.</div>
+      <div class="v15-imp-grupo-label">Cadastros</div>
+      <div class="panel" style="background:#fafafa">
+        <h3 style="margin-top:0">Pessoas — lista do CIGAM (Pessoas.csv)</h3>
+        <p class="muted" style="margin-top:0">Exporte a lista de pessoas no CIGAM e importe aqui. O <strong>EMPRESA</strong> é o ID único: quem já existe é <strong>atualizado</strong>, quem é novo é <strong>cadastrado</strong> (linhas sem EMPRESA ou NOME são ignoradas). O vínculo com os pedidos continua pelo <strong>NOME</strong>. O tipo de cada pessoa segue a tabela Divisão → Descrição do padrão CIGAM.</p>
+        <div class="grid">
+          <div class="c8">
+            <label for="pessoasCsv">Arquivo Pessoas.csv</label>
+            <input id="pessoasCsv" type="file" accept=".csv,text/csv">
+          </div>
+          <div class="c4" style="align-self:end">
+            <button id="pessoasCsvBtn" class="primary" type="button" style="width:100%" disabled>Importar pessoas</button>
+          </div>
+        </div>
+        <div id="pessoasCsvResumo" class="status" style="margin-top:12px">Nenhum arquivo selecionado.</div>
+      </div>
+
+      <div class="v15-imp-grupo-label">Pedidos</div>
+            <div id="v15-pedidos-importacoes">
+        <div class="panel" style="background:#fafafa">
+          <h3 style="margin-top:0">Importar pedido por CSV</h3>
+
+          <div class="grid">
+            <div class="c5">
+              <label for="pedidoCsv">Arquivo do pedido</label>
+              <input id="pedidoCsv" type="file" accept=".csv,text/csv">
+            </div>
+            <div class="c3">
+              <label for="pedidoDataFaturamento">Data de faturamento</label>
+              <input id="pedidoDataFaturamento" type="date">
+            </div>
+            <div class="c4" style="align-self:end">
+              <button id="importarPedidoCsvBtn" class="primary" type="button" style="width:100%" disabled>Importar pedido</button>
+            </div>
+          </div>
+          <div id="pedidoCsvResumo" class="status" style="margin-top:12px">Nenhum arquivo selecionado.</div>
+          <div id="pedidoCsvPreview" class="table-wrap hidden" style="margin-top:12px">
+            <table>
+              <thead><tr><th>TAG</th><th>Produto</th><th>Caixas</th><th>Validação</th></tr></thead>
+              <tbody id="pedidoCsvPreviewTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+
+      <div class="cigam-relatorio-box">
+        <h3 style="margin-top:0">Importar relatório diário do CIGAM</h3>
+        <p class="muted" style="margin-top:0">
+          Use o relatório <strong>Posição dos Pedidos</strong> gerado no CIGAM após filtrar os pedidos com flag <strong>LIBERADO</strong>.
+          O WMS compara o relatório com os pedidos já existentes. Quando não houver data explícita na observação, uma data atual do WMS anterior à data padrão da importação será preservada e não contará como alteração.
+        </p>
+        <div class="grid">
+          <div class="c6">
+            <label for="pedidoRelatorioPdf">Relatório PDF</label>
+            <input id="pedidoRelatorioPdf" type="file" accept="application/pdf,.pdf">
+          </div>
+          <div class="c3">
+            <label for="pedidoRelatorioDataNovos">Data padrão para pedidos novos (quando não houver data na observação)</label>
+            <input id="pedidoRelatorioDataNovos" type="date">
+          </div>
+          <div class="c3" style="align-self:end">
+            <button id="analisarPedidoRelatorioBtn" type="button" class="secondary" style="width:100%">Analisar relatório</button>
+          </div>
+          <div class="c12">
+            <label for="pedidoRelatorioModo">Modo de importação</label>
+            <select id="pedidoRelatorioModo">
+              <option value="NORMAL">Sincronização normal — novos, alterações operacionais e valores</option>
+              <option value="VALORES">Somente atualização de valores — não reabre pedidos</option>
+            </select>
+            <div id="pedidoRelatorioModoAjuda" class="muted" style="margin-top:6px">
+              No modo normal, diferenças operacionais podem reabrir pedidos e resetar conferências. Diferenças somente de valores preservam a operação.
+            </div>
+          </div>
+          <div class="c12">
+            <label for="pedidoRelatorioBaseQuantidade">Quantidade a importar</label>
+            <select id="pedidoRelatorioBaseQuantidade">
+              <option value="SALDO">Saldo do item — padrão para relatórios de liberados</option>
+              <option value="QUANTIDADE">Quantidade do pedido — inclui itens já faturados (saldo zerado)</option>
+            </select>
+            <div id="pedidoRelatorioBaseAjuda" class="muted" style="margin-top:6px">
+              No padrão a importação usa a coluna <strong>Saldo</strong> do relatório: itens totalmente faturados entram sem quantidade. Para importar um relatório que contém pedidos já faturados, escolha <strong>Quantidade do pedido</strong> — os itens entram com a quantidade original do pedido.
+            </div>
+          </div>
+        </div>
+        <div id="pedidoRelatorioStatus" class="status" style="margin-top:12px">Nenhum relatório analisado.</div>
+        <div id="pedidoRelatorioResumo" class="cigam-relatorio-resumo hidden"></div>
+        <div id="pedidoRelatorioPreview" class="table-wrap hidden" style="margin-top:10px;max-height:560px">
+          <table>
+            <thead><tr><th>Aplicar</th><th>Pedido</th><th>Cliente</th><th>Faturamento</th><th>Itens</th><th>Valor no relatório</th><th>Status</th><th>Comparação</th></tr></thead>
+            <tbody id="pedidoRelatorioTbody"></tbody>
+          </table>
+        </div>
+        <div class="row-actions" style="margin-top:12px">
+          <button id="aplicarPedidoRelatorioBtn" type="button" class="primary" disabled>Aplicar novos e alterações selecionadas</button>
+          <button id="limparPedidoRelatorioBtn" type="button" class="secondary">Limpar análise</button>
+        </div>
       </div>
 
       <div class="cigam-relatorio-box">
+        <h3 style="margin-top:0">Atualizar valores de pedidos antigos por CSV</h3>
+        <p class="muted" style="margin-top:0">Use o relatório separado com os valores comerciais corretos dos pedidos antigos. O vínculo é feito por número do pedido e SKU/TAG. Esta importação atualiza somente preços; não altera quantidades, conferências, faturamento ou reservas.</p>
+        <p class="muted">Formato: NUMERO_PEDIDO;SKU;PRECO_UNITARIO;PRECO_TOTAL. PRECO_TOTAL é obrigatório; PRECO_UNITARIO é opcional. Use valores em reais, por exemplo 12,50.</p>
+        <div class="grid">
+          <div class="c8"><label for="pedidoValoresCsv">Arquivo CSV de valores</label><input id="pedidoValoresCsv" type="file" accept=".csv,text/csv"></div>
+          <div class="c4" style="align-self:end"><button id="pedidoValoresAnalisarBtn" type="button" class="secondary" style="width:100%">Analisar valores</button></div>
+        </div>
+        <div id="pedidoValoresStatus" class="status" style="margin-top:10px">Nenhum arquivo de valores analisado.</div>
+        <div id="pedidoValoresPreview" class="table-wrap hidden" style="margin-top:10px;max-height:360px">
+          <table><thead><tr><th>Pedido</th><th>SKU</th><th>Produto</th><th>Valor unitário</th><th>Total do item</th><th>Validação</th></tr></thead><tbody id="pedidoValoresTbody"></tbody></table>
+        </div>
+        <div class="row-actions" style="margin-top:10px">
+          <button id="pedidoValoresImportarBtn" type="button" class="primary" disabled>Atualizar valores do CSV</button>
+          <button id="pedidoValoresLimparBtn" type="button" class="secondary">Limpar</button>
+        </div>
+      </div>
+      <div class="v15-imp-grupo-label">Notas fiscais</div>
+            <div class="cigam-relatorio-box">
         <h3 style="margin-top:0">Importar relatório de Notas Fiscais</h3>
         <p class="muted" style="margin-top:0">
           Importe o arquivo RTF de últimos movimentos. O WMS considera somente linhas com NF diferente de zero,
@@ -3367,6 +3922,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
                 <th>Pedido WMS</th>
                 <th>Cliente</th>
                 <th>Status NF-e</th>
+                <th>Tipo</th>
                 <th>Transportadora</th>
                 <th>Resultado</th>
               </tr>
@@ -3383,207 +3939,6 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
             Limpar
           </button>
         </div>
-      </div>
-
-      <div class="cigam-relatorio-box">
-        <h3 style="margin-top:0">Notas Fiscais importadas — conciliação com pedidos</h3>
-        <p class="muted" style="margin-top:0">
-          Consulte as NFs já carregadas pelo relatório fiscal e identifique rapidamente
-          quais ainda não foram vinculadas a nenhum pedido no WMS.
-        </p>
-
-        <div class="grid">
-          <div class="c5">
-            <label for="nfConsultaBusca">Buscar NF, cliente ou pedido</label>
-            <input id="nfConsultaBusca" type="search" placeholder="Ex.: 15409, cliente ou pedido">
-          </div>
-          <div class="c4">
-            <label for="nfConsultaFiltro">Situação</label>
-            <select id="nfConsultaFiltro">
-              <option value="PENDENTES" selected>PENDENTES</option>
-              <option value="CONCILIADAS">CONCILIADAS</option>
-              <option value="IGNORADAS">IGNORADAS</option>
-              <option value="SEM_TRANSPORTADORA">SEM TRANSPORTADORA</option>
-              <option value="TODAS">TODAS</option>
-            </select>
-          </div>
-          <div class="c3" style="align-self:end">
-            <button id="nfConsultaAtualizarBtn" type="button" class="secondary" style="width:100%">
-              Atualizar consulta
-            </button>
-          </div>
-        </div>
-
-        <div id="nfConsultaResumo" class="row-actions" style="margin-top:12px">
-          <span class="status">Clique em ATUALIZAR CONSULTA.</span>
-        </div>
-
-        <div class="table-wrap" style="margin-top:10px;max-height:520px">
-          <table>
-            <thead>
-              <tr>
-                <th>NF</th>
-                <th>Data</th>
-                <th>Cliente</th>
-                <th>Itens</th>
-                <th>Valor NF</th>
-                <th>Conciliação</th>
-                <th>Pedido(s)</th>
-                <th>Status pedido</th>
-                <th>Transportadora</th>
-                <th>Ação</th>
-              </tr>
-            </thead>
-            <tbody id="nfConsultaTbody">
-              <tr><td colspan="10" class="muted">Consulta ainda não carregada.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-
-    </section>
-
-<section id="tab-pedidos" class="tab panel hidden">
-      <h2>Pedidos</h2>
-
-
-        <div class="panel" style="background:#fafafa">
-          <h3 style="margin-top:0">Importar pedido por CSV</h3>
-
-          <div class="grid">
-            <div class="c5">
-              <label for="pedidoCsv">Arquivo do pedido</label>
-              <input id="pedidoCsv" type="file" accept=".csv,text/csv">
-            </div>
-            <div class="c3">
-              <label for="pedidoDataFaturamento">Data de faturamento</label>
-              <input id="pedidoDataFaturamento" type="date">
-            </div>
-            <div class="c4" style="align-self:end">
-              <button id="importarPedidoCsvBtn" class="primary" type="button" style="width:100%" disabled>Importar pedido</button>
-            </div>
-          </div>
-          <div id="pedidoCsvResumo" class="status" style="margin-top:12px">Nenhum arquivo selecionado.</div>
-          <div id="pedidoCsvPreview" class="table-wrap hidden" style="margin-top:12px">
-            <table>
-              <thead><tr><th>TAG</th><th>Produto</th><th>Caixas</th><th>Validação</th></tr></thead>
-              <tbody id="pedidoCsvPreviewTbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-
-      <div class="cigam-relatorio-box">
-        <h3 style="margin-top:0">Importar relatório diário do CIGAM</h3>
-        <p class="muted" style="margin-top:0">
-          Use o relatório <strong>Posição dos Pedidos</strong> gerado no CIGAM após filtrar os pedidos com flag <strong>LIBERADO</strong>.
-          O WMS compara o relatório com os pedidos já existentes. Quando não houver data explícita na observação, uma data atual do WMS anterior à data padrão da importação será preservada e não contará como alteração.
-        </p>
-        <div class="grid">
-          <div class="c6">
-            <label for="pedidoRelatorioPdf">Relatório PDF</label>
-            <input id="pedidoRelatorioPdf" type="file" accept="application/pdf,.pdf">
-          </div>
-          <div class="c3">
-            <label for="pedidoRelatorioDataNovos">Data padrão para pedidos novos (quando não houver data na observação)</label>
-            <input id="pedidoRelatorioDataNovos" type="date">
-          </div>
-          <div class="c3" style="align-self:end">
-            <button id="analisarPedidoRelatorioBtn" type="button" class="secondary" style="width:100%">Analisar relatório</button>
-          </div>
-          <div class="c12">
-            <label for="pedidoRelatorioModo">Modo de importação</label>
-            <select id="pedidoRelatorioModo">
-              <option value="NORMAL">Sincronização normal — novos, alterações operacionais e valores</option>
-              <option value="VALORES">Somente atualização de valores — não reabre pedidos</option>
-            </select>
-            <div id="pedidoRelatorioModoAjuda" class="muted" style="margin-top:6px">
-              No modo normal, diferenças operacionais podem reabrir pedidos e resetar conferências. Diferenças somente de valores preservam a operação.
-            </div>
-          </div>
-        </div>
-        <div id="pedidoRelatorioStatus" class="status" style="margin-top:12px">Nenhum relatório analisado.</div>
-        <div id="pedidoRelatorioResumo" class="cigam-relatorio-resumo hidden"></div>
-        <div id="pedidoRelatorioPreview" class="table-wrap hidden" style="margin-top:10px;max-height:560px">
-          <table>
-            <thead><tr><th>Aplicar</th><th>Pedido</th><th>Cliente</th><th>Faturamento</th><th>Itens</th><th>Valor no relatório</th><th>Status</th><th>Comparação</th></tr></thead>
-            <tbody id="pedidoRelatorioTbody"></tbody>
-          </table>
-        </div>
-        <div class="row-actions" style="margin-top:12px">
-          <button id="aplicarPedidoRelatorioBtn" type="button" class="primary" disabled>Aplicar novos e alterações selecionadas</button>
-          <button id="limparPedidoRelatorioBtn" type="button" class="secondary">Limpar análise</button>
-        </div>
-      </div>
-
-      <div class="cigam-relatorio-box">
-        <h3 style="margin-top:0">Atualizar valores de pedidos antigos por CSV</h3>
-        <p class="muted" style="margin-top:0">Use o relatório separado com os valores comerciais corretos dos pedidos antigos. O vínculo é feito por número do pedido e SKU/TAG. Esta importação atualiza somente preços; não altera quantidades, conferências, faturamento ou reservas.</p>
-        <p class="muted">Formato: NUMERO_PEDIDO;SKU;PRECO_UNITARIO;PRECO_TOTAL. PRECO_TOTAL é obrigatório; PRECO_UNITARIO é opcional. Use valores em reais, por exemplo 12,50.</p>
-        <div class="grid">
-          <div class="c8"><label for="pedidoValoresCsv">Arquivo CSV de valores</label><input id="pedidoValoresCsv" type="file" accept=".csv,text/csv"></div>
-          <div class="c4" style="align-self:end"><button id="pedidoValoresAnalisarBtn" type="button" class="secondary" style="width:100%">Analisar valores</button></div>
-        </div>
-        <div id="pedidoValoresStatus" class="status" style="margin-top:10px">Nenhum arquivo de valores analisado.</div>
-        <div id="pedidoValoresPreview" class="table-wrap hidden" style="margin-top:10px;max-height:360px">
-          <table><thead><tr><th>Pedido</th><th>SKU</th><th>Produto</th><th>Valor unitário</th><th>Total do item</th><th>Validação</th></tr></thead><tbody id="pedidoValoresTbody"></tbody></table>
-        </div>
-        <div class="row-actions" style="margin-top:10px">
-          <button id="pedidoValoresImportarBtn" type="button" class="primary" disabled>Atualizar valores do CSV</button>
-          <button id="pedidoValoresLimparBtn" type="button" class="secondary">Limpar</button>
-        </div>
-      </div>
-
-      <p class="muted">Importação individual por CSV, atualização de valores históricos e importação diária pelo relatório CIGAM podem ser usadas em paralelo.</p>
-      <div class="grid">
-        <div class="c8"><input id="pedidoBusca" placeholder="Buscar número do pedido ou cliente"></div>
-        <div class="c4"><button id="recarregarPedidos" class="secondary" style="width:100%">Atualizar pedidos</button></div>
-      </div>
-
-      <div class="pedido-filtros-status" style="margin-top:10px">
-        <span class="muted" style="font-size:10px;font-weight:800">STATUS EXIBIDOS</span>
-        <label><input type="checkbox" class="pedido-status-filter" value="LIBERADO" checked> LIBERADO</label>
-        <label><input type="checkbox" class="pedido-status-filter" value="FUTURO" checked> FUTURO</label>
-        <label><input type="checkbox" class="pedido-status-filter" value="PARCIAL" checked> PARCIAL</label>
-        <label><input type="checkbox" class="pedido-status-filter" value="CONCLUIDO" checked> CONCLUÍDO</label>
-        <label><input type="checkbox" class="pedido-status-filter" value="CANCELADO" checked> CANCELADO</label>
-      </div>
-
-      <div class="pedido-picking-tools">
-        <button id="pedidoAtualizarPendenciasPicking" type="button" class="secondary">
-          ATUALIZAR PEND. PICKING
-        </button>
-        <span id="pedidoPendenciasPickingResumo" class="pedido-picking-resumo muted">
-          Não calculado. A análise é executada somente quando solicitada.
-        </span>
-      </div>
-
-      <div id="pedidoPendenciasDetalhe" class="pedido-pendencias-detalhe hidden">
-        <div class="pedido-pendencias-head">
-          <strong>ITENS PENDENTES PARA PICKING</strong>
-          <span id="pedidoPendenciasDetalheResumo" class="muted"></span>
-          <span class="spacer"></span>
-          <button id="pedidoPendenciasPorPedidoBtn" type="button" class="secondary active">POR PEDIDO</button>
-          <button id="pedidoPendenciasConsolidadoBtn" type="button" class="secondary">CONSOLIDADO</button>
-          <button id="pedidoPendenciasFecharBtn" type="button" class="secondary">FECHAR</button>
-        </div>
-        <div class="pedido-pendencias-content"><div class="table-wrap" style="max-height:52vh"><table class="pedido-pendencias-table"><thead id="pedidoPendenciasThead"></thead><tbody id="pedidoPendenciasTbody"></tbody></table></div></div>
-      </div>
-
-      <div class="table-wrap" style="margin-top:12px">
-        <table class="pedidos-table"><thead><tr>
-          <th>Pedido <button class="pedido-sort" data-sort-pedido="numero_pedido" title="Ordenar">↕</button></th>
-          <th>Cliente <button class="pedido-sort" data-sort-pedido="cliente" title="Ordenar">↕</button></th>
-          <th>Cidade/UF <button class="pedido-sort" data-sort-pedido="cidade" title="Ordenar">↕</button></th>
-          <th>Status <button class="pedido-sort" data-sort-pedido="status_visual" title="Ordenar">↕</button></th>
-          <th>Faturamento <button class="pedido-sort" data-sort-pedido="data_faturamento" title="Ordenar">↕</button></th>
-          <th>NF</th>
-          <th>Valor do pedido</th>
-          <th title="Quantidade de itens do pedido sem qualquer disponibilidade física no momento da última atualização">PEND. PICKING</th>
-          <th>Criado <button class="pedido-sort" data-sort-pedido="criado_em" title="Ordenar">↕</button></th>
-          <th>Ação</th>
-        </tr></thead><tbody id="pedidosTbody"></tbody></table>
       </div>
     </section>
 
@@ -3714,6 +4069,15 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       </div>
     </section>
 
+<section id="tab-configuracoes" class="tab panel hidden">
+  <h2>Configurações</h2>
+  <p class="muted" style="margin-top:0">Flags operacionais do WMS. A alteração vale para todos os usuários na hora — não é preciso reimportar nada.</p>
+  <div class="panel" style="background:#fafafa">
+    <div id="configuracoesLista"></div>
+    <div id="configuracoesFeedback" class="status hidden" style="margin-top:10px"></div>
+  </div>
+</section>
+
 <section id="tab-conferencia" class="tab panel hidden">
       <h2>Conferência</h2>
 
@@ -3805,11 +4169,31 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
   const $ = (id) => document.getElementById(id);
   const state = { produtos: [], enderecos: [], estoque: [], pedidos: [], pedidoTotais: new Map(), transportadoras: [], movimentacoes: [], reservas: [], importRows: [], pedidoImportRows: [], pedidoValoresRows: [], inventarioRows: [], inventarioMatrix: [], estoqueEnderecoSelecionado: null, estoqueProdutoSelecionado: null, pedidoEditandoId: null, pedidoEdicaoItens: [], pedidoOrdenacao: {campo:'data_faturamento', direcao:'asc'}, pedidoStatusFiltros: new Set(['LIBERADO','FUTURO','PARCIAL','CONCLUIDO','CANCELADO']), produtoEditandoId: null, configuracoes: {}, confPedidoAtual: null, confItens: [], confLeituras: [], confScanner: null, confCameraAtiva: false, confUltimoCodigo: '', confUltimaLeituraCamera: 0, confCameraProcessando: false, confCameraBloqueadaAte: 0, confAudioCtx: null, confOverlayTimer: null, confFilaLeituras: [], confFilaProcessando: false, confErroBloqueado: false, confErroResultado: null, confUltimoProdutoId: null, confUltimoEanLido: '', confColetas: new Map(), confBufferLeitor: '', etiquetaPreviewVolume: 1, pedidoRelatorioAnalise: [], pedidoRelatorioMeta: null, nfRelatorioRows: [], nfRelatorioArquivo: '', nfConsultaRows: [], nfConsultaCarregada: false, nfPedidoRelRows: [], nfPedidoRelArquivo: '', transportadoraImportRows: [], cigMovRows: [], cigMovArquivo: '', cigMovConciliando: null, cigMovCandidatos: [], pedidoPendenciasPicking: new Map(), pedidoPendenciasPickingAtualizadoEm: null, pedidoPendenciasPickingDetalhes: [], pedidoPendenciasModo: 'PEDIDO' };
+  // v15.16 — cadastro de pessoas (CIGAM)
+  state.pessoas=[];
+  state.pessoasBusca='';
+  state.pessoasDivisao='';
+  state.pessoasDetalheId=null;
+  state.pessoasImportRows=null;
 
   function msg(text, type='') {
     const el = $('globalStatus');
-    el.textContent = text;
-    el.className = 'status' + (type ? ' ' + type : '');
+    if (el){
+      el.textContent = text;
+      el.className = 'status' + (type ? ' ' + type : '');
+    }
+    // v15.7 — bolinha de estado no topo: amarelo atualizando, verde ok, vermelho erro
+    const dot = $('v15StatusDot');
+    if (dot){
+      const t = String(text||'');
+      dot.title = t;
+      const low = t.toLowerCase();
+      let estado = '';
+      if (type==='err' || /erro|falha|inválid|invalid|não foi|nao foi|não encontrad|nenhum|selecione|informe|analise um|faltando/.test(low)) estado='erro';
+      else if (type==='ok' || /pronto|atualizados|atualizada|conclu|sucesso|registrad|cadastrad|aplicad|exportad|adicionad|removid|importad|vinculad/.test(low)) estado='ok';
+      else if (/atualizand|carregand|importand|consultand|processand|salvand|enviand|gerand|lendo|registrand|calculand|excluind|analisand|enviando/.test(low)) estado='atualizando';
+      dot.className = 'status-dot' + (estado ? ' ' + estado : '');
+    }
   }
   const fmtDate = v => v ? new Date(v).toLocaleString('pt-BR') : '—';
   const fmtMoedaBRL = v => v===null || v===undefined || v==='' || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -3824,6 +4208,237 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     if (logged) refreshAll();
   }
 
+  // ===== v15.16 — PESSOAS: cadastro CIGAM ===============================
+  // `pessoas` (WMS_3B_v15_16_pessoas.sql). EMPRESA é o ID único do CIGAM
+  // (upsert do import); NOME é o vínculo com os pedidos, que trazem o
+  // cliente por extenso. TIPO exibido segue a tabela Divisão → Descrição.
+  const PESSOAS_DIVISOES={
+    10:'CLIENTES',11:'CLIENTES - SIMPLES',12:'CLIENTES - SUFRAMA',13:'AM LIVRE COMERCIO',
+    14:'CLIENTES - LICITACAO',15:'ISENTO DE ST',30:'FORNECEDOR',31:'FORN - SIMPLES',
+    32:'FORN - LICITACAO',40:'COLABORADOR',50:'GOVERNO',60:'REPRESENTANTES',
+    70:'TRANSPORTADORA',90:'PROSPECT',99:'UNIDADE DE NEGOCIO'
+  };
+  function pessoasTipoLabel(div){
+    const k=String(div??'').trim();
+    if(!k) return '(SEM DIVISÃO)';
+    return PESSOAS_DIVISOES[k]||('DIVISÃO '+k);
+  }
+  async function loadPessoas(){
+    try{
+      state.pessoas=await carregarTodasPaginasTabela('pessoas','*','nome',{ascending:true});
+    }catch(err){
+      console.error('Falha ao carregar pessoas:',err);
+      state.pessoas=[];
+      msg('Não foi possível carregar o cadastro de pessoas: '+(err.message||err),'err');
+    }
+    popularPessoasFiltroDivisao();
+    renderPessoas();
+  }
+  function popularPessoasFiltroDivisao(){
+    const sel=$('pessoasFiltroDivisao');
+    if(!sel) return;
+    const usados=[...new Set((state.pessoas||[]).map(p=>String(p.divisao??'').trim()))]
+      .sort((a,b)=>{
+        const na=Number(a),nb=Number(b);
+        if(Number.isFinite(na)&&Number.isFinite(nb)) return na-nb;
+        return String(a).localeCompare(String(b),'pt-BR');
+      });
+    const atual=state.pessoasDivisao||'';
+    sel.innerHTML='<option value="">Todas as divisões</option>'+
+      usados.map(d=>`<option value="${esc(d)}">${esc(d)} · ${esc(pessoasTipoLabel(d))}</option>`).join('');
+    sel.value=atual;
+    if(sel.value!==atual){ state.pessoasDivisao=''; sel.value=''; }
+  }
+  function pessoasFiltradas(){
+    const q=(state.pessoasBusca||'').trim().toLowerCase();
+    const div=String(state.pessoasDivisao||'').trim();
+    return (state.pessoas||[]).filter(p=>{
+      if(div && String(p.divisao??'').trim()!==div) return false;
+      if(!q) return true;
+      return [p.nome,p.fantasia,p.documento,p.municipio,p.uf,p.empresa,p.email]
+        .some(v=>String(v??'').toLowerCase().includes(q));
+    });
+  }
+  function renderPessoas(){
+    const tbody=$('pessoasTbody');
+    if(!tbody) return;
+    const rows=pessoasFiltradas();
+    const html=[];
+    rows.forEach((p,idx)=>{
+      const sel=String(state.pessoasDetalheId||'')===String(p.id||'');
+      html.push(`<tr class="${sel?'pessoa-sel':''}" data-linha-pessoa="${esc(p.id||'')}">
+        <td class="linha-num">${idx+1}</td>
+        <td class="mono">${esc(p.empresa||'—')}</td>
+        <td><strong>${esc(p.nome||'—')}</strong></td>
+        <td>${esc(pessoasTipoLabel(p.divisao))}</td>
+        <td>${esc(p.fantasia||'—')}</td>
+        <td class="mono">${esc(p.documento||'—')}</td>
+        <td>${esc([p.municipio,p.uf].filter(Boolean).join('/')||'—')}</td>
+        <td class="mono">${esc(p.fone||'—')}</td>
+        <td>${esc(p.pessoa||'—')}</td>
+        <td>${p.ativo===false?'<span class="pedido-status-pill cancelado">INATIVO</span>':'<span class="pedido-status-pill concluido">ATIVO</span>'}</td>
+      </tr>`);
+    });
+    tbody.innerHTML=html.join('')||'<tr><td colspan="10" class="muted">Nenhuma pessoa encontrada. Importe a lista do CIGAM em Importações → Cadastros → Pessoas.</td></tr>';
+    tbody.querySelectorAll('tr[data-linha-pessoa]').forEach(tr=>{
+      tr.addEventListener('click',()=>abrirDetalhePessoa(tr.dataset.linhaPessoa));
+    });
+    const foot=$('pessoasGradeFoot');
+    if(foot) foot.innerHTML=`<div class="grade-foot"><span>${rows.length} pessoa(s) de ${(state.pessoas||[]).length} cadastrada(s)${state.pessoasBusca?' · busca “'+esc(state.pessoasBusca)+'”':''}${state.pessoasDivisao?' · divisão '+esc(pessoasTipoLabel(state.pessoasDivisao)):''}</span></div>`;
+  }
+  function abrirDetalhePessoa(id){
+    const p=(state.pessoas||[]).find(x=>String(x.id)===String(id));
+    if(!p) return;
+    state.pessoasDetalheId=id;
+    renderPessoas();
+    const conteudo=document.querySelector('#pessoasDetalhePainel .grade-detalhe-conteudo');
+    if(!conteudo) return;
+    const pedidosVinc=(state.pedidos||[])
+      .filter(x=>String(x.cliente||'').trim().toUpperCase()===String(p.nome||'').trim().toUpperCase())
+      .sort((a,b)=>String(b.data_faturamento||'').localeCompare(String(a.data_faturamento||'')));
+    const endr=[p.endereco,p.numero,p.complemento].filter(Boolean).join(', ');
+    const linhasPed=pedidosVinc.slice(0,8).map(x=>`<tr>
+        <td class="mono"><strong>${esc(x.numero_pedido)}</strong></td>
+        <td>${esc(x.status||'')}</td>
+        <td>${esc(fmtDataBr(x.data_faturamento))}</td>
+      </tr>`).join('');
+    conteudo.innerHTML=`
+      <table class="tb-itens">
+        <thead><tr><th style="width:190px">Campo</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>EMPRESA (ID CIGAM)</td><td class="mono">${esc(p.empresa||'—')}</td></tr>
+          <tr><td>Nome</td><td><strong>${esc(p.nome||'—')}</strong></td></tr>
+          <tr><td>Fantasia</td><td>${esc(p.fantasia||'—')}</td></tr>
+          <tr><td>Divisão / Tipo</td><td>${esc(String(p.divisao||'').trim()||'—')} · ${esc(pessoasTipoLabel(p.divisao))}</td></tr>
+          <tr><td>Pessoa / CNPJ-CPF</td><td>${esc(p.pessoa||'—')} · ${esc(p.documento||'—')}</td></tr>
+          <tr><td>Inscrição estadual</td><td>${esc(p.inscricao_estadual||'—')}</td></tr>
+          <tr><td>Endereço</td><td>${esc([endr,p.bairro].filter(Boolean).join(' · ')||'—')}</td></tr>
+          <tr><td>Município / UF / CEP</td><td>${esc([p.municipio,p.uf].filter(Boolean).join('/')||'—')}${p.cep?' · CEP '+esc(p.cep):''}</td></tr>
+          <tr><td>Fone / Contato</td><td>${esc(p.fone||'—')}${p.contato?' · '+esc(p.contato):''}</td></tr>
+          <tr><td>E-mail</td><td>${esc(p.email||'—')}</td></tr>
+          <tr><td>Representante / Un. Neg.</td><td>${esc([p.representante,p.un_neg].filter(Boolean).join(' · ')||'—')}</td></tr>
+        </tbody>
+      </table>
+      <p class="itens-titulo" style="margin-top:10px">Pedidos vinculados por NOME: ${pedidosVinc.length}</p>
+      ${pedidosVinc.length
+        ?`<table class="tb-itens"><thead><tr><th>Pedido</th><th>Status</th><th>Faturamento</th></tr></thead><tbody>${linhasPed}</tbody></table>${pedidosVinc.length>8?`<p class="muted" style="margin:6px 0 0">Primeiros 8 de ${pedidosVinc.length} pedidos.</p>`:''}`
+        :'<p class="muted" style="margin:6px 0 0">Nenhum pedido com o cliente igual a este NOME.</p>'}`;
+  }
+  function pessoasParseCsv(texto){
+    const matrix=parseDelimited(texto);
+    if(!matrix?.length||matrix.length<2) throw new Error('CSV vazio ou sem linhas de dados.');
+    const norm=h=>String(h??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+    const headers=matrix[0].map(norm);
+    const col=n=>headers.indexOf(n);
+    const iEmp=col('EMPRESA'), iNome=col('NOME');
+    if(iEmp<0||iNome<0) throw new Error('Colunas EMPRESA e/ou NOME não encontradas no CSV do CIGAM.');
+    const pega=(r,i)=>i>=0?String(r[i]??'').replace(/\s+/g,' ').trim():'';
+    const rows=[];
+    let erros=0;
+    for(const r of matrix.slice(1)){
+      const empresa=pega(r,iEmp), nome=pega(r,iNome);
+      if(!empresa||!nome){ erros++; continue; }
+      rows.push({
+        empresa,nome,
+        divisao:pega(r,col('DIVISAO')),
+        fantasia:pega(r,col('FANTASIA')),
+        pessoa:pega(r,col('PESSOA')),
+        documento:pega(r,col('CNPJ_CPF')),
+        inscricao_estadual:pega(r,col('INSCRICAO_ESTADUAL')),
+        fone:pega(r,col('FONE')),
+        contato:pega(r,col('CONTATO')),
+        email:pega(r,col('E_MAIL')),
+        endereco:pega(r,col('ENDERECO')),
+        numero:pega(r,col('NUMERO')),
+        complemento:pega(r,col('COMPLEMENTO')),
+        bairro:pega(r,col('BAIRRO')),
+        municipio:pega(r,col('MUNICIPIO')),
+        uf:pega(r,col('UF')),
+        cep:pega(r,col('CEP')),
+        representante:pega(r,col('REPRESENTANTE')),
+        un_neg:pega(r,col('UN_NEG')),
+        ativo:pega(r,col('ATIVO'))!=='0'
+      });
+    }
+    return {rows,erros};
+  }
+  async function pessoasAnalisarCsv(){
+    state.pessoasImportRows=null;
+    const resumo=$('pessoasCsvResumo');
+    $('pessoasCsvBtn').disabled=true;
+    const file=$('pessoasCsv')?.files?.[0];
+    if(!file){
+      resumo.textContent='Nenhum arquivo selecionado.';
+      resumo.className='status';
+      return;
+    }
+    try{
+      const {rows,erros}=pessoasParseCsv(await lerArquivoTextoCsv(file));
+      if(!rows.length) throw new Error('Nenhuma linha válida (é preciso EMPRESA e NOME preenchidos).');
+      const unicos=new Map();
+      let repetidas=0;
+      for(const r of rows){
+        if(unicos.has(r.empresa)) repetidas++;
+        unicos.set(r.empresa,r);
+      }
+      const finais=[...unicos.values()];
+      if(!(state.pessoas||[]).length) await loadPessoas();
+      const existentes=new Set((state.pessoas||[]).map(p=>String(p.empresa??'').trim()));
+      let novas=0,atualizar=0;
+      finais.forEach(r=>{ if(existentes.has(r.empresa)) atualizar++; else novas++; });
+      state.pessoasImportRows=finais;
+      resumo.textContent=`${finais.length} pessoa(s) no arquivo • ${novas} nova(s) para cadastrar • ${atualizar} já cadastrada(s) — atualiza por EMPRESA${repetidas?` • ${repetidas} repetida(s) no arquivo (vale a última)`:''}${erros?` • ${erros} linha(s) ignorada(s) sem EMPRESA/NOME`:''}`;
+      resumo.className='status ok';
+      $('pessoasCsvBtn').disabled=false;
+    }catch(err){
+      console.error(err);
+      resumo.textContent='Erro ao analisar CSV: '+(err.message||err);
+      resumo.className='status err';
+      $('pessoasCsvBtn').disabled=true;
+    }
+  }
+  async function pessoasImportar(){
+    const rows=state.pessoasImportRows||[];
+    if(!rows.length) return;
+    $('pessoasCsvBtn').disabled=true;
+    const resumo=$('pessoasCsvResumo');
+    resumo.className='status';
+    resumo.textContent=`Importando ${rows.length} pessoa(s)...`;
+    try{
+      if(!(state.pessoas||[]).length) await loadPessoas();
+      const existentes=new Set((state.pessoas||[]).map(p=>String(p.empresa??'').trim()));
+      const novas=rows.filter(r=>!existentes.has(r.empresa)).length;
+      // dedupe por EMPRESA (vale a última) — o mesmo EMPRESA duas vezes
+      // no mesmo lote derruba o upsert no Postgres
+      const unicos=new Map();
+      for(const r of rows) unicos.set(r.empresa,r);
+      const payload=[...unicos.values()].map(r=>({...r,atualizado_em:new Date().toISOString()}));
+      for(let i=0;i<payload.length;i+=200){
+        const {error}=await client.from('pessoas').upsert(payload.slice(i,i+200),{onConflict:'empresa'});
+        if(error) throw error;
+      }
+      await loadPessoas();
+      resumo.textContent=`Importação concluída: ${novas} nova(s) e ${payload.length-novas} atualizada(s) por EMPRESA. Cadastro com ${(state.pessoas||[]).length} pessoa(s).`;
+      resumo.className='status ok';
+      msg(`Pessoas importadas: ${novas} nova(s), ${payload.length-novas} atualizada(s).`,'ok');
+    }catch(err){
+      console.error(err);
+      resumo.textContent='Erro ao importar pessoas: '+(err.message||err);
+      resumo.className='status err';
+      $('pessoasCsvBtn').disabled=false;
+    }
+  }
+  let pessoasBuscaTimer=null;
+  $('pessoasBusca')?.addEventListener('input',e=>{
+    state.pessoasBusca=e.target.value;
+    clearTimeout(pessoasBuscaTimer);
+    pessoasBuscaTimer=setTimeout(renderPessoas,140);
+  });
+  $('pessoasFiltroDivisao')?.addEventListener('change',e=>{state.pessoasDivisao=e.target.value;renderPessoas();});
+  $('pessoasAtualizarBtn')?.addEventListener('click',async()=>{msg('Atualizando pessoas...');await loadPessoas();msg('Cadastro de pessoas atualizado.','ok');});
+  $('pessoasCsv')?.addEventListener('change',pessoasAnalisarCsv);
+  $('pessoasCsvBtn')?.addEventListener('click',pessoasImportar);
+
   async function refreshAll(){
     msg('Atualizando dados...');
     try {
@@ -3833,6 +4448,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         loadEstoque(),
         loadPedidos(),
         loadTransportadoras(),
+        loadPessoas(),
         loadConfiguracoes()
       ]);
       updateKpis();
@@ -4881,7 +5497,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     state.pedidoPendenciasPickingAtualizadoEm=null;
     $('pedidoPendenciasDetalhe')?.classList.add('hidden');
     if($('pedidoPendenciasPickingResumo')){
-      $('pedidoPendenciasPickingResumo').textContent='Não calculado. Clique em ATUALIZAR PEND. PICKING.';
+      $('pedidoPendenciasPickingResumo').textContent='';
     }
     renderPedidos();
   }
@@ -5055,6 +5671,153 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     }
   }
 
+  // v14.13 — tipo de nota fiscal: VENDA DIRETA, INDUSTRIALIZACAO e RETORNO.
+  // RETORNO não tem pedido vinculado: não gera pendência de conciliação,
+  // mas continua exigindo transportadora.
+  function tiposNotaCigam(){
+    return [
+      {valor:'VENDA DIRETA',rotulo:'VENDA DIRETA'},
+      {valor:'INDUSTRIALIZACAO',rotulo:'INDUSTRIALIZAÇÃO'},
+      {valor:'RETORNO',rotulo:'RETORNO'},
+      {valor:'SAIDA PARA INDUSTRIALIZACAO',rotulo:'SAÍDA PARA INDUSTRIALIZAÇÃO'},
+      {valor:'ENTRADA',rotulo:'ENTRADA'}
+    ];
+  }
+
+  function normalizarTipoNota(texto){
+    const t=String(texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+    if(!t) return null;
+    if(t.includes('RETORNO')) return 'RETORNO';
+    if(t.includes('SAIDA PARA INDUSTRIALIZACAO')||t.includes('SAIDA P/ INDUSTRIALIZACAO')) return 'SAIDA PARA INDUSTRIALIZACAO';
+    if(t.includes('INDUSTRIALIZ')) return 'INDUSTRIALIZACAO';
+    if(t.includes('ENTRADA')) return 'ENTRADA';
+    if(t.includes('VENDA')) return 'VENDA DIRETA';
+    return null;
+  }
+
+  function rotuloTipoNota(tipo){
+    const t=String(tipo||'').trim().toUpperCase();
+    return tiposNotaCigam().find(x=>x.valor===t)?.rotulo||t;
+  }
+
+  // v15.10 — RETORNO, SAÍDA PARA INDUSTRIALIZAÇÃO e ENTRADA não exigem pedido
+  // (ENTRADA passa a exigir pedido só na futura integração com o Almoxarifado)
+  const TIPOS_SEM_PEDIDO_NF=['RETORNO','SAIDA PARA INDUSTRIALIZACAO','ENTRADA'];
+  function situacaoConsultaNf(x){
+    if(!x) return 'PENDENTE';
+    if(x.ignorada) return 'IGNORADA';
+    if(x.conciliada) return 'CONCILIADA';
+    return TIPOS_SEM_PEDIDO_NF.includes(String(x.tipo_nota||'').trim().toUpperCase())?'RETORNO':'PENDENTE';
+  }
+
+  function rotuloSemPedidoNf(tipo){
+    const t=String(tipo||'').trim().toUpperCase();
+    if(t==='SAIDA PARA INDUSTRIALIZACAO') return 'SAÍDA P/ IND.';
+    if(t==='ENTRADA') return 'ENTRADA';
+    return 'RETORNO';
+  }
+
+  function opcoesTipoNotaHtml(selecionada=''){
+    const atual=String(selecionada||'').trim().toUpperCase();
+    return tiposNotaCigam().map(t=>
+      `<option value="${t.valor}" ${atual===t.valor?'selected':''}>${t.rotulo}</option>`
+    ).join('');
+  }
+
+  async function alterarTipoNotaLista(numeroNf,tipoNovo){
+    const nf=String(numeroNf||'').trim();
+    const tipo=String(tipoNovo||'').trim().toUpperCase();
+    const linha=(state.nfConsultaRows||[]).find(x=>String(x.numero_nf)===nf);
+    if(!linha||!tipo||tipo===linha.tipo_nota) return;
+    try{
+      const {error}=await client.rpc('definir_tipo_nota_cigam',{p_numero_nf:nf,p_tipo_nota:tipo});
+      if(error) throw error;
+      linha.tipo_nota=tipo;
+      renderConsultaNfsImportadas();
+      msg(`Tipo da NF ${nf} atualizado para ${rotuloTipoNota(tipo)}.`,'ok');
+    }catch(err){
+      console.error(err);
+      msg('Erro ao salvar o tipo da NF: '+(err.message||err),'err');
+      renderConsultaNfsImportadas();
+    }
+  }
+
+  function popularTransportadoraLote(){
+    const sel=$('nfLoteTransportadora');
+    if(!sel) return;
+    const atual=String(sel.value||'');
+    const itens=(state.transportadoras||[]).filter(t=>t.ativo);
+    sel.innerHTML='<option value="">Selecione...</option>'+itens.map(t=>
+      `<option value="${esc(t.id)}">${esc(t.nome)}</option>`
+    ).join('');
+    if(atual&&itens.some(t=>String(t.id)===atual)) sel.value=atual;
+  }
+
+  function caixasVisiveisLoteNf(){
+    return [...document.querySelectorAll('#nfConsultaTbody input.nf-lote-check')]
+      .filter(c=>!c.closest('tr')?.classList.contains('v14-hide'));
+  }
+
+  function atualizarBarraLoteNf(){
+    const checks=caixasVisiveisLoteNf();
+    const marcadas=checks.filter(c=>c.checked);
+    const todos=$('nfLoteCheckTodos');
+    if(todos){
+      todos.disabled=!checks.length;
+      todos.checked=checks.length>0&&marcadas.length===checks.length;
+      todos.indeterminate=marcadas.length>0&&marcadas.length<checks.length;
+    }
+    const aviso=$('nfLoteSelecao');
+    if(aviso) aviso.textContent=marcadas.length
+      ? `${marcadas.length} de ${checks.length} NF(s) sem transportadora marcada(s).`
+      : 'Nenhuma NF marcada — as pendências continuam.';
+    const btn=$('nfLoteAplicarBtn');
+    if(btn) btn.disabled=!(marcadas.length&&String($('nfLoteTransportadora')?.value||'').trim());
+  }
+
+  async function aplicarTransportadoraEmLote(){
+    const transportadoraId=String($('nfLoteTransportadora')?.value||'').trim();
+    if(!transportadoraId) return msg('Selecione a transportadora que será aplicada às NFs marcadas.','err');
+
+    const nfs=caixasVisiveisLoteNf().filter(c=>c.checked)
+      .map(c=>String(c.value||'').trim()).filter(Boolean);
+    if(!nfs.length) return msg('Nenhuma NF marcada — as pendências continuam como estavam.','err');
+
+    const nome=String((state.transportadoras||[]).find(t=>String(t.id)===transportadoraId)?.nome||'');
+    if(!confirm(
+      `APLICAR TRANSPORTADORA EM LOTE?\n\n`+
+      `Transportadora: ${nome||transportadoraId}\n`+
+      `NFs marcadas: ${nfs.length}\n\n`+
+      nfs.slice(0,12).map(n=>`• ${n}`).join('\n')+
+      (nfs.length>12?`\n• … e mais ${nfs.length-12} NF(s)`:'')+
+      `\n\nApenas a transportadora fica salva; as NFs seguem pendentes de conciliação.`
+    )) return;
+
+    const btn=$('nfLoteAplicarBtn');
+    btn.disabled=true;
+    let ok=0;
+    const erros=[];
+    for(const nf of nfs){
+      try{
+        const {error}=await client.rpc('definir_transportadora_nf',{p_numero_nf:nf,p_transportadora_id:transportadoraId});
+        if(error) throw error;
+        ok++;
+      }catch(err){
+        erros.push(`${nf}: ${err.message||err}`);
+      }
+    }
+
+    await carregarConsultaNfsImportadas();
+
+    if(erros.length){
+      msg(`Transportadora aplicada a ${ok} NF(s); ${erros.length} falharam.`,'err');
+      alert(`APLICAÇÃO EM LOTE COM RESSALVAS\n\nAplicadas: ${ok}\nFalharam: ${erros.length}\n\n${erros.slice(0,10).join('\n')}`);
+    }else{
+      msg(`Transportadora ${nome} aplicada a ${ok} NF(s).`,'ok');
+    }
+    atualizarBarraLoteNf();
+  }
+
   async function obterTransportadoraDaNf(numeroNf){
     const nf=String(numeroNf||'').trim();
     const linha=(state.nfConsultaRows||[]).find(x=>String(x.numero_nf)===nf);
@@ -5109,6 +5872,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     atualizarOpcaoSaldoInicial();
     await sincronizarReservasAutomaticas();
     renderPickingConfig();
+    renderConfiguracoes();
   }
 
   function exportarProdutosCsv(){
@@ -5436,15 +6200,6 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       || (Number.isFinite(rua) && rua >= 14 && rua <= 80);
   }
 
-  function idsEnderecosOcupados(){
-    return new Set(
-      state.estoque
-        .filter(x => Number(x.quantidade || 0) > 0)
-        .map(x => x.endereco_id)
-        .filter(Boolean)
-    );
-  }
-
   function tagsComChaoDuplicado(){
     const porTag = new Map();
 
@@ -5462,98 +6217,6 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         .filter(([,locais]) => locais.size > 1)
         .map(([tag]) => tag)
     );
-  }
-
-  function ordenarSugestaoEndereco(a,b){
-    const tipoA = String(a.tipo || '').toUpperCase();
-    const tipoB = String(b.tipo || '').toUpperCase();
-    const linhaA = String(a.linha || '').toUpperCase();
-    const linhaB = String(b.linha || '').toUpperCase();
-
-    const rank = end => {
-      const tipo = String(end.tipo || '').toUpperCase();
-      const linha = String(end.linha || '').toUpperCase();
-
-      if(tipo === 'PORTA_PALETE' && linha === 'D') return 0;
-      if(tipo === 'LATERAL' || String(end.codigo || '').toUpperCase().startsWith('LATERAL-')) return 1;
-      if(tipo === 'CHAO' || Number(end.rua) >= 14) return 2;
-      if(tipo === 'PORTA_PALETE' && linha === 'C') return 3;
-      if(tipo === 'PORTA_PALETE' && linha === 'B') return 4;
-      if(tipo === 'PORTA_PALETE' && linha === 'A') return 5;
-      return 9;
-    };
-
-    return rank(a)-rank(b)
-      || (Number(a.rua || 999)-Number(b.rua || 999))
-      || (Number(a.coluna || a.posicao || 999)-Number(b.coluna || b.posicao || 999))
-      || linhaA.localeCompare(linhaB)
-      || String(a.codigo || '').localeCompare(String(b.codigo || ''));
-  }
-
-  function sugerirLocalVazio(){
-    const tag = $('consultaTag').value.trim().toUpperCase();
-    const box = $('sugestaoLocalResultado');
-
-    if(!tag){
-      box.innerHTML = '<div class="status err" style="margin-top:10px">Informe uma TAG.</div>';
-      return;
-    }
-
-    const produto = state.produtos.find(x => String(x.tag || '').toUpperCase() === tag);
-    if(!produto){
-      box.innerHTML = `<div class="status err" style="margin-top:10px">TAG ${esc(tag)} não encontrada.</div>`;
-      return;
-    }
-
-    const ocupados = idsEnderecosOcupados();
-    const atuais = state.estoque.filter(
-      x => String(x.tag || '').toUpperCase() === tag && Number(x.quantidade || 0) > 0
-    );
-    const atuaisChao = atuais.filter(enderecoEhChao);
-    const duplicadoChao = new Set(
-      atuaisChao.map(x => x.endereco_id || x.endereco)
-    ).size > 1;
-
-    const vaziosRegulares = state.enderecos
-      .filter(e => e.ativo !== false)
-      .filter(e => !ocupados.has(e.id))
-      .filter(e => ['PORTA_PALETE','CHAO','LATERAL'].includes(String(e.tipo || '').toUpperCase()));
-
-    let candidatos;
-    let motivo;
-
-    if(atuaisChao.length === 0){
-      candidatos = vaziosRegulares.filter(enderecoEhChao).sort(ordenarSugestaoEndereco);
-      motivo = 'A TAG ainda não possui posição de chão. Prioridade: linha D, depois laterais L01–L13 e ruas 14–80.';
-    }else{
-      candidatos = vaziosRegulares.filter(e => !enderecoEhChao(e)).sort(ordenarSugestaoEndereco);
-      motivo = 'A TAG já possui posição de chão. A sugestão evita criar uma segunda posição de chão e prioriza C, depois B e A.';
-    }
-
-    const sugestao = candidatos[0];
-
-    if(!sugestao){
-      box.innerHTML = `<div class="status err" style="margin-top:10px">
-        Nenhum endereço vazio compatível com a regra foi encontrado.
-      </div>`;
-      return;
-    }
-
-    const atualTxt = atuaisChao.length
-      ? atuaisChao.map(x => x.endereco_curto || x.endereco).join(', ')
-      : 'nenhuma';
-
-    box.innerHTML = `
-      <div class="sugestao-local-card">
-        <div class="muted">Sugestão de endereço vazio</div>
-        <div class="sugestao-local-codigo">${esc(sugestao.codigo_curto || sugestao.codigo)}</div>
-        <div style="margin-top:3px">${esc(sugestao.codigo)}</div>
-        <div class="muted" style="margin-top:8px">${esc(motivo)}</div>
-        <div style="margin-top:8px"><strong>Posição(ões) de chão atual(is):</strong> ${esc(atualTxt)}</div>
-        ${duplicadoChao
-          ? '<div class="status err" style="margin-top:8px">Atenção: esta TAG já está duplicada em posições de chão.</div>'
-          : ''}
-      </div>`;
   }
 
   function csvCampo(valor){
@@ -5645,7 +6308,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   }
 
   function renderEstoque(){
-    const q = $('estoqueBusca').value.trim().toLowerCase();
+    /* v15.11 — a busca grande do topo foi removida; o filtro da barra v14 cuida da busca */
     const duplicadosChao = tagsComChaoDuplicado();
 
     const saldosPorEndereco = new Map();
@@ -5696,11 +6359,6 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       });
 
     const filtradas = linhas
-      .filter(x=>{
-        if(!q) return true;
-        return [x.sku,x.tag,x.produto,x.endereco,x.endereco_curto]
-          .some(v=>String(v??'').toLowerCase().includes(q));
-      })
       .sort((a,b)=>
         (Number(a.rua||999)-Number(b.rua||999))
         ||(Number(a.coluna||a.posicao||999)-Number(b.coluna||b.posicao||999))
@@ -5992,6 +6650,14 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     if(campo==='cidade') return `${p.cidade||''}/${p.estado||''}`.toLowerCase();
     if(campo==='data_faturamento') return String(p.data_faturamento||'');
     if(campo==='criado_em') return String(p.criado_em||'');
+    if(campo==='valor_pedido'){
+      const t=state.pedidoTotais.get(String(p.id));
+      return t&&t.temValor?Number(t.total):0;
+    }
+    if(campo==='pend_picking'){
+      const i=state.pedidoPendenciasPicking.get(String(p.id));
+      return i?Number(i.pendentes||0):0;
+    }
     return String(p[campo]??'').toLowerCase();
   }
 
@@ -6239,6 +6905,255 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     }
   }
 
+  /* =========================================================
+     v15.1 — Grade padrão Sankhya (modelo aprovado)
+     Ícones de ação, paginação, painel de detalhe abaixo da
+     grade com divisor arrastável. Sem mudança de banco.
+     ========================================================= */
+  const V15_TAM_PAGINA=50;
+
+  // v15.10 — paths inline (o sprite via <use> aparecia em branco para o usuário)
+  const v15IconePaths={
+    picking:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+    nf:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+    dollar:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8M12 6v2m0 8v2"/>',
+    x:'<path d="M18 6L6 18M6 6l12 12"/>',
+    editar:'<path d="M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+    lixo:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+    refresh:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
+    repeat:'<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>',
+    alerta:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+    check:'<path d="M20 6L9 17l-5-5"/>',
+    chev:'<path d="M9 18l6-6-6-6"/>'
+  };
+  function v15Icone(nome){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v15IconePaths[nome]||v15IconePaths.alerta}</svg>`;
+  }
+
+  function v15Paginar(rows,pagina,tamanho){
+    const totalPaginas=Math.max(1,Math.ceil(rows.length/tamanho));
+    const p=Math.min(Math.max(1,pagina||1),totalPaginas);
+    return {inicio:(p-1)*tamanho,fim:p*tamanho,pagina:p,totalPaginas,total:rows.length};
+  }
+
+  function v15FootGradeHtml(contadorHtml,pagina,totalPaginas,destino){
+    const off=pagina<=1;
+    const fim=pagina>=totalPaginas;
+    return `<div class="grade-foot">
+      <span>${contadorHtml}</span><span class="grade-foot-spacer"></span>
+      <div class="pag-grade">
+        <button type="button" title="Ir para início" data-pag-v15="${destino}" data-pag="first" ${off?'disabled':''}>«</button>
+        <button type="button" title="Anterior" data-pag-v15="${destino}" data-pag="prev" ${off?'disabled':''}>‹</button>
+        <button type="button" class="cur">${pagina}</button>
+        <button type="button" title="Próxima" data-pag-v15="${destino}" data-pag="next" ${fim?'disabled':''}>›</button>
+        <button type="button" title="Ir para fim" data-pag-v15="${destino}" data-pag="last" ${fim?'disabled':''}>»</button>
+      </div>
+    </div>`;
+  }
+
+  async function abrirDetalhePedido(pedidoId){
+    const pedido=state.pedidos.find(p=>String(p.id)===String(pedidoId));
+    if(!pedido) return;
+    state.pedidoDetalheId=pedidoId;
+    renderPedidos();
+
+    const conteudo=document.querySelector('#pedidosDetalhePainel .grade-detalhe-conteudo');
+    if(!conteudo) return;
+
+    if(!state.pedidoDetalheCache) state.pedidoDetalheCache=new Map();
+    const chave=String(pedidoId);
+
+    if(!state.pedidoDetalheCache.has(chave)){
+      conteudo.innerHTML='<div class="painel-vazio">Carregando itens do pedido '+esc(pedido.numero_pedido)+'...</div>';
+      const {data,error}=await client
+        .from('pedido_itens')
+        .select('produto_id,quantidade_caixas,preco_unitario,preco_total,origem_valor,produtos(tag,descricao)')
+        .eq('pedido_id',pedidoId);
+      if(error){
+        conteudo.innerHTML='<div class="painel-vazio">Erro ao carregar itens: '+esc(error.message)+'</div>';
+        return;
+      }
+      state.pedidoDetalheCache.set(chave,data||[]);
+    }
+    const itens=state.pedidoDetalheCache.get(chave)||[];
+    const caixas=itens.reduce((s,i)=>s+Number(i.quantidade_caixas||0),0);
+
+    // v15.12 — coluna ESTOQUE: disponível do item = saldo físico − reservas
+    // ATIVAS (de qualquer pedido). Saldo e reservas NÃO entram no cache do
+    // pedido: são buscados a cada abertura para nunca exibir número velho.
+    let estoqueInfo=null; // Map produto_id -> {fisico,reservado,disponivel}
+
+    const fmtQtdEstoque=n=>{
+      const x=Number(n||0);
+      return Number.isInteger(x)?String(x):String(Number(x.toFixed(6))).replace('.',',');
+    };
+
+    const renderTabelaItens=()=>{
+      conteudo.innerHTML=`
+      <table class="tb-itens">
+        <thead><tr><th>TAG</th><th>Produto</th><th>Caixas</th><th>Estoque</th><th>Vl. unitário</th><th>Vl. total</th></tr></thead>
+        <tbody>
+          ${itens.length?itens.map(i=>{
+            const info=estoqueInfo?estoqueInfo.get(String(i.produto_id||'')):null;
+            const estCel=!info
+              ? '<td class="muted" title="Buscando estoque disponível...">…</td>'
+              : `<td class="mono${info.disponivel<0?' est-negativo':''}" title="Físico: ${fmtQtdEstoque(info.fisico)} · Reservado: ${fmtQtdEstoque(info.reservado)}"><strong>${fmtQtdEstoque(info.disponivel)}</strong></td>`;
+            return `<tr>
+            <td class="mono">${esc(i.produtos?.tag||'—')}</td>
+            <td>${esc(i.produtos?.descricao||'—')}</td>
+            <td><strong>${Number(i.quantidade_caixas||0)}</strong></td>
+            ${estCel}
+            <td>${i.preco_unitario===null||i.preco_unitario===undefined?'—':fmtMoedaBRL(i.preco_unitario)}</td>
+            <td>${i.preco_total===null||i.preco_total===undefined?'—':fmtMoedaBRL(i.preco_total)}</td>
+          </tr>`;
+          }).join(''):'<tr><td colspan="6" class="muted">Pedido sem itens cadastrados.</td></tr>'}
+        </tbody>
+        <tfoot><tr>
+          <td colspan="3">TOTAL · ${itens.length} produto(s)</td>
+          <td><strong>${caixas}</strong></td>
+          <td colspan="2" class="muted">caixa(s) no pedido</td>
+        </tr></tfoot>
+      </table>`;
+    };
+
+    renderTabelaItens();
+
+    // Refresco em segundo plano: estoque fresco dos itens (v14.9) + reservas
+    // ATIVAS de todos os pedidos. Se o usuário abrir outro pedido antes de a
+    // resposta chegar, o resultado é descartado (pedidoDetalheId mudou).
+    const produtoIds=[...new Set(itens.map(i=>String(i.produto_id||'').trim()).filter(Boolean))];
+    if(!produtoIds.length) return;
+
+    try{
+      await atualizarEstoqueProdutos(produtoIds);
+
+      let reservas=[];
+      try{
+        const {data,error}=await client
+          .from('reservas_estoque')
+          .select('produto_id,quantidade')
+          .in('produto_id',produtoIds)
+          .eq('status','ATIVA');
+        if(error) throw error;
+        reservas=data||[];
+      }catch(err){
+        console.warn('Reservas indisponíveis no detalhe do pedido:',err?.message||err);
+      }
+
+      const reservadoPorProduto=new Map();
+      reservas.forEach(r=>{
+        const pid=String(r.produto_id||'');
+        if(!pid) return;
+        reservadoPorProduto.set(pid,(reservadoPorProduto.get(pid)||0)+Number(r.quantidade||0));
+      });
+
+      const mapa=new Map();
+      produtoIds.forEach(pid=>{
+        const fisico=state.estoque
+          .filter(x=>String(x.produto_id||'')===pid)
+          .reduce((s,x)=>s+Number(x.quantidade||0),0);
+        const reservado=reservadoPorProduto.get(pid)||0;
+        mapa.set(pid,{fisico,reservado,disponivel:fisico-reservado});
+      });
+      estoqueInfo=mapa;
+
+      if(state.pedidoDetalheId===pedidoId){
+        const conteudoAtual=document.querySelector('#pedidosDetalhePainel .grade-detalhe-conteudo');
+        if(conteudoAtual) renderTabelaItens();
+      }
+    }catch(err){
+      console.error('Não foi possível calcular o estoque do pedido:',err?.message||err);
+    }
+  }
+
+  function abrirDetalheNf(numeroNf){
+    const nf=String(numeroNf||'').trim();
+    const linha=(state.nfConsultaRows||[]).find(x=>String(x.numero_nf)===nf);
+    if(!linha) return;
+    state.nfDetalheNf=nf;
+    renderConsultaNfsImportadas();
+
+    const conteudo=document.querySelector('#nfDetalhePainel .grade-detalhe-conteudo');
+    if(!conteudo) return;
+
+    const situacao=linha.ignorada?'IGNORADA':situacaoConsultaNf(linha);
+    const pedidos=linha.pedidos||[];
+    const linhasPedidos=pedidos.length
+      ? pedidos.map(p=>`<tr>
+          <td>${esc((linha.clientes||[]).join(' / ')||'—')}</td>
+          <td class="mono"><strong>${esc(p.numero_pedido||'—')}</strong></td>
+          <td>${esc(statusPedidoConsultaNf(p))}</td>
+          <td>${esc(fmtDataBr(linha.data_nf))}</td>
+          <td>${esc(linha.transportadora_nome||'—')}</td>
+        </tr>`).join('')
+      : `<tr>
+          <td>${esc((linha.clientes||[]).join(' / ')||'—')}</td>
+          <td class="muted">—</td>
+          <td>${linha.ignorada?'IGNORADA':esc(situacao)}</td>
+          <td>${esc(fmtDataBr(linha.data_nf))}</td>
+          <td>${esc(linha.transportadora_nome||'—')}</td>
+        </tr>`;
+
+    conteudo.innerHTML=`
+      <p class="itens-titulo">NF ${esc(linha.numero_nf)} · ${esc(rotuloTipoNota(linha.tipo_nota))} · ${esc(situacao)} · ${linha.tem_valor?fmtMoedaBRL(linha.valor_total):'sem valor'} · ${esc(String(linha.itens??'—'))} item(ns)</p>
+      <table class="tb-itens">
+        <thead><tr><th>Cliente</th><th>Pedido</th><th>Situação</th><th>Data da NF</th><th>Transportadora</th></tr></thead>
+        <tbody>${linhasPedidos}</tbody>
+      </table>
+      ${linha.ignorada&&linha.motivo?`<p class="itens-titulo" style="margin-top:8px">Motivo da ignoração: ${esc(linha.motivo)}</p>`:''}`;
+  }
+
+  function v15InitGrade(){
+    document.querySelectorAll('.grade-barra').forEach(barra=>{
+      if(barra.dataset.v15Ligada) return;
+      barra.dataset.v15Ligada='1';
+      const shell=barra.closest('.grade-shell');
+      const painel=shell?shell.querySelector('.grade-detalhe'):null;
+      if(!painel) return;
+      let arrastando=false,y0=0,h0=0;
+      barra.addEventListener('pointerdown',e=>{
+        if(painel.classList.contains('fechado')) return;
+        arrastando=true;y0=e.clientY;h0=painel.offsetHeight;
+        barra.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      barra.addEventListener('pointermove',e=>{
+        if(!arrastando) return;
+        const maximo=Math.max(160,Math.round(window.innerHeight*0.7));
+        painel.style.height=Math.max(120,Math.min(h0+(y0-e.clientY),maximo))+'px';
+      });
+      barra.addEventListener('pointerup',()=>{arrastando=false;});
+      barra.addEventListener('pointercancel',()=>{arrastando=false;});
+      barra.addEventListener('dblclick',()=>{painel.style.height='';});
+    });
+
+    document.addEventListener('click',ev=>{
+      const btnPainel=ev.target.closest('.grade-painel-btn');
+      if(btnPainel){
+        const shell=btnPainel.closest('.grade-shell');
+        const painel=shell?shell.querySelector('.grade-detalhe'):null;
+        if(painel){
+          const fechado=painel.classList.toggle('fechado');
+          shell.classList.toggle('grade-fechada',fechado);
+        }
+        return;
+      }
+      const pagBtn=ev.target.closest('[data-pag-v15]');
+      if(!pagBtn||pagBtn.disabled) return;
+      const acao=pagBtn.dataset.pag;
+      if(pagBtn.dataset.pagV15==='pedidos'){
+        const paginas=Math.max(1,state.pedidosPaginas||1);
+        state.pedidosPagina=acao==='first'?1:acao==='last'?paginas:acao==='prev'?Math.max(1,(state.pedidosPagina||1)-1):Math.min(paginas,(state.pedidosPagina||1)+1);
+        renderPedidos();
+      }else if(pagBtn.dataset.pagV15==='nf'){
+        const paginas=Math.max(1,state.nfConsultaPaginas||1);
+        state.nfConsultaPagina=acao==='first'?1:acao==='last'?paginas:acao==='prev'?Math.max(1,(state.nfConsultaPagina||1)-1):Math.min(paginas,(state.nfConsultaPagina||1)+1);
+        renderConsultaNfsImportadas();
+      }
+    });
+  }
+  v15InitGrade();
+
   function renderPedidos(){
     const q = $('pedidoBusca').value.trim().toLowerCase();
 
@@ -6260,9 +7175,13 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       return direcao==='asc' ? cmp : -cmp;
     });
 
+    // v15.15 — lista única: todas as linhas na grade, sem paginação
+    const linhas=rows;
+
     const html = [];
 
-    rows.forEach(x=>{
+    linhas.forEach((x,idx)=>{
+      const numLinha=idx+1;
       const cidadeUf = [x.cidade, x.estado].filter(Boolean).join('/');
       const statusBanco = String(x.status || 'ABERTO').toUpperCase();
       const finalizado = statusBanco === 'FINALIZADO';
@@ -6270,8 +7189,11 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       const visual = classificacaoPedido(x);
       const editando = String(state.pedidoEditandoId||'') === String(x.id||'');
 
-      html.push(`<tr class="pedido-${visual.classe}">
-        <td><strong>${esc(x.numero_pedido)}</strong></td>
+      const selecionada=String(state.pedidoDetalheId||'')===String(x.id||'');
+      html.push(`<tr class="pedido-${visual.classe}${selecionada?' linha-sel linha-aberta':''}" data-linha-pedido="${esc(x.id||'')}">
+        <td class="linha-num">${numLinha}</td>
+        <td><button type="button" class="grade-chev" data-detalhe-pedido="${esc(x.id||'')}" title="Ver itens do pedido">${v15Icone('chev')}</button></td>
+        <td><a class="link-id mono" data-detalhe-pedido="${esc(x.id||'')}" title="Abrir itens do pedido"><strong>${esc(x.numero_pedido)}</strong></a></td>
         <td>${esc(x.cliente || '—')}</td>
         <td>${esc(cidadeUf || '—')}</td>
         <td>
@@ -6283,29 +7205,29 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         <td class="mono"><strong>${esc(x.numero_nf||'—')}</strong></td>
         <td><strong>${state.pedidoTotais.get(String(x.id))?.temValor?fmtMoedaBRL(state.pedidoTotais.get(String(x.id)).total):'—'}</strong></td>
         <td style="text-align:center">${renderPedidoPendenciaPicking(x)}</td>
-        <td>${fmtDate(x.criado_em)}</td>
+        <td title="${esc(fmtDate(x.criado_em))}">${esc(String(fmtDate(x.criado_em)).split(',')[0])}</td>
         <td>
           <div class="pedido-acoes">
             ${finalizado
-              ? `<button type="button" class="pedido-reabrir-btn"
-                   data-reabrir-pedido="${esc(x.id)}">REABRIR</button>`
+              ? `<button type="button" class="pedido-reabrir-btn v15-btn-ic"
+                   data-reabrir-pedido="${esc(x.id)}" title="Reabrir pedido">${v15Icone('refresh')}</button>`
               : (!cancelado
-                  ? `<button type="button" class="pedido-picking-btn"
-                       data-picking-pedido="${esc(x.numero_pedido)}">PICKING</button>`
+                  ? `<button type="button" class="pedido-picking-btn v15-btn-ic"
+                       data-picking-pedido="${esc(x.numero_pedido)}" title="Picking">${v15Icone('picking')}</button>`
                   : '')
             }
             ${(!finalizado && !cancelado)
-              ? `<button type="button" class="pedido-finalizar-btn"
-                   data-finalizar-pedido="${esc(x.id)}">REGISTRAR NF</button>
-                 <button type="button" class="secondary"
-                   data-fechar-total-pedido="${esc(x.id)}">FECHAR TOTAL</button>
-                 <button type="button" class="pedido-cancelar-btn"
-                   data-cancelar-pedido="${esc(x.id)}">CANCELAR</button>
-                 <button type="button" class="pedido-editar-btn"
-                   data-editar-pedido="${esc(x.id)}">EDITAR</button>`
+              ? `<button type="button" class="pedido-finalizar-btn v15-btn-ic"
+                   data-finalizar-pedido="${esc(x.id)}" title="Registrar NF">${v15Icone('nf')}</button>
+                 <button type="button" class="secondary v15-btn-ic"
+                   data-fechar-total-pedido="${esc(x.id)}" title="Fechar total do pedido">${v15Icone('dollar')}</button>
+                 <button type="button" class="pedido-cancelar-btn v15-btn-ic"
+                   data-cancelar-pedido="${esc(x.id)}" title="Cancelar pedido">${v15Icone('x')}</button>
+                 <button type="button" class="pedido-editar-btn v15-btn-ic"
+                   data-editar-pedido="${esc(x.id)}" title="Editar pedido (itens e data)">${v15Icone('editar')}</button>`
               : ''}
-            <button type="button" class="pedido-excluir-btn"
-              data-excluir-pedido="${esc(x.id)}">EXCLUIR</button>
+            <button type="button" class="pedido-excluir-btn v15-btn-ic"
+              data-excluir-pedido="${esc(x.id)}" title="Excluir pedido">${v15Icone('lixo')}</button>
           </div>
         </td>
       </tr>`);
@@ -6314,7 +7236,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         const itens = state.pedidoEdicaoItens || [];
 
         html.push(`<tr class="pedido-editor-row">
-          <td colspan="10">
+          <td colspan="12">
             <div class="pedido-editor">
               <div class="pedido-editor-head">
                 <div>
@@ -6371,7 +7293,27 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     });
 
     $('pedidosTbody').innerHTML =
-      html.join('') || '<tr><td colspan="10" class="muted">Nenhum pedido encontrado.</td></tr>';
+      html.join('') || '<tr><td colspan="12" class="muted">Nenhum pedido encontrado.</td></tr>';
+
+    // v15.15 — rodapé da grade: só o contador (lista única, sem paginação)
+    const footPedidos=$('pedidosGradeFoot');
+    if(footPedidos){
+      footPedidos.innerHTML=`<div class="grade-foot"><span>${rows.length} pedido(s)${q?` · busca “${esc(q)}”`:''}</span></div>`;
+    }
+
+    // v15.1 — chevron/link da linha abre o painel de itens
+    document.querySelectorAll('[data-detalhe-pedido]').forEach(el=>{
+      el.addEventListener('click',ev=>{
+        ev.stopPropagation();
+        abrirDetalhePedido(el.dataset.detalhePedido);
+      });
+    });
+    document.querySelectorAll('#pedidosTbody tr[data-linha-pedido]').forEach(tr=>{
+      tr.addEventListener('click',ev=>{
+        if(ev.target.closest('input,button,a,select')) return;
+        abrirDetalhePedido(tr.dataset.linhaPedido);
+      });
+    });
 
     document.querySelectorAll('.pedido-sort').forEach(btn=>{
       const campoBtn=btn.dataset.sortPedido;
@@ -6589,6 +7531,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     state.pedidoEditandoId=null;
     state.pedidoEdicaoItens=[];
     await loadPedidos();
+    await recalcularReservaPedidoSeAtiva(pedidoId);
     updateKpis();
     msg(`Pedido ${pedido.numero_pedido} atualizado com sucesso.`,'ok');
   }
@@ -6864,6 +7807,9 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       updateKpis();
       // v14.9 — faturamento/conciliação baixam estoque; recarrega o snapshot.
       await loadEstoque();
+      // v15.13 — FINALIZADO libera a reserva; PARCIAL passa a reservar
+      // somente o saldo fiscal restante (RPC v15.13).
+      await recalcularReservaPedidoSeAtiva(pedido.id);
       renderPedidos();
       if(state.nfConsultaCarregada) await carregarConsultaNfsImportadas();
 
@@ -7520,37 +8466,113 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     el.className = 'status ' + ((reserva||baixa) ? 'err' : 'ok');
   }
 
-  function consultarTag(){
-    const tag = $('consultaTag').value.trim().toUpperCase();
-    const box = $('consultaTagResultado');
-    if (!tag) {
-      box.innerHTML = '<span class="muted">Informe uma TAG.</span>';
-      return;
-    }
-    const rows = state.estoque
-      .filter(x => String(x.tag).toUpperCase() === tag)
-      .sort((a,b)=>(a.rua-b.rua)||(a.coluna-b.coluna)||String(a.linha).localeCompare(String(b.linha)));
-    if (!rows.length) {
-      const prod = state.produtos.find(x => String(x.tag).toUpperCase() === tag);
-      box.innerHTML = prod
-        ? `<div class="status">A TAG <strong>${esc(tag)}</strong> existe, mas não possui posição vinculada.</div>`
-        : `<div class="status err">TAG ${esc(tag)} não encontrada.</div>`;
-      return;
-    }
-    const nome = rows[0].produto || '';
-    const chaoAtivos = rows.filter(r => Number(r.quantidade || 0) > 0 && enderecoEhChao(r));
-    const qtdChao = new Set(chaoAtivos.map(r => r.endereco_id || r.endereco)).size;
+  // ============================================================
+  // v15.13 — ABA CONFIGURAÇÕES
+  // Primeira tela de flags do sistema. Grava em configuracoes
+  // (chave/valor) e aplica na hora: a reserva automática chama
+  // sincronizar_reservas_liberadas (v15.13 — ON reserva todos os
+  // pedidos abertos, futuro incluído; OFF libera TODAS as reservas).
+  // ============================================================
+  function flagConfigAtiva(chave,padrao){
+    return String(state.configuracoes[chave]??padrao).toLowerCase()==='true';
+  }
 
-    box.innerHTML = `<div><strong>${esc(tag)} — ${esc(nome)}</strong></div>
-      <div class="row-actions" style="margin-top:8px">
-      ${rows.map(r => {
-        const ehDupChao = Number(r.quantidade || 0) > 0 && enderecoEhChao(r) && qtdChao > 1;
-        return `<span class="status ${ehDupChao ? 'err' : 'ok'}">${esc(r.endereco_curto||r.endereco)} · Qtd ${r.quantidade??0}</span>`;
-      }).join('')}
-      </div>
-      ${qtdChao > 1
-        ? '<div class="status err" style="margin-top:8px">Atenção: esta TAG ocupa mais de uma posição de chão.</div>'
-        : ''}`;
+  const FLAGS_CONFIGURACOES=[
+    {chave:'reservar_estoque_automaticamente',padrao:'false',
+     rotulo:'Reserva automática de estoque',
+     descricao:'Cria e mantém reservas reais para TODOS os pedidos abertos (futuro incluído). Conta única: disponível = estoque total − pedidos abertos, por item. A reserva só sai do pedido ao faturar (conciliar com NF) ou cancelar. Ao desligar, TODAS as reservas ativas são liberadas na hora.'},
+    {chave:'baixar_estoque_no_picking',padrao:'false',
+     rotulo:'Baixa automática no picking',
+     descricao:'A coleta registrada no picking baixa o estoque físico na hora.'},
+    {chave:'permitir_pedido_com_item_faltante',padrao:'true',
+     rotulo:'Permitir pedido com item faltante',
+     descricao:'Aceita pedido com SKU sem estoque/endereço cadastrado na importação e na conferência.'}
+  ];
+
+  function renderConfiguracoes(){
+    const lista=$('configuracoesLista');
+    if(!lista) return;
+    const saldoInicial=String(state.configuracoes.inventario_saldo_inicial_aplicado_em||'').trim();
+
+    const linhas=FLAGS_CONFIGURACOES.map(f=>{
+      const ativa=flagConfigAtiva(f.chave,f.padrao);
+      return `
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--v12-linha,#e3e8ef)">
+        <div style="flex:1 1 auto">
+          <strong>${esc(f.rotulo)}</strong>
+          <div class="muted" style="font-size:12.5px;margin-top:2px">${esc(f.descricao)}</div>
+        </div>
+        <button type="button" class="${ativa?'primary':'secondary'}" data-flag-config="${esc(f.chave)}" data-flag-valor="${ativa?'true':'false'}" style="flex:0 0 auto;min-width:150px">
+          ${ativa?'ATIVADO ✓':'DESATIVADO'}
+        </button>
+      </div>`;
+    }).join('');
+
+    lista.innerHTML=linhas+`
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0">
+        <div style="flex:1 1 auto">
+          <strong>Inventário — SALDO INICIAL (uso único)</strong>
+          <div class="muted" style="font-size:12.5px;margin-top:2px">${saldoInicial?('Aplicado oficialmente em '+esc(saldoInicial.slice(0,10))):'Ainda não aplicado — o modo SALDO INICIAL do Inventário registra o uso único e trava a opção depois.'}</div>
+        </div>
+        <button type="button" class="secondary" disabled style="flex:0 0 auto;min-width:150px">${saldoInicial?'REGISTRADO':'NÃO APLICADO'}</button>
+      </div>`;
+
+    document.querySelectorAll('[data-flag-config]').forEach(btn=>{
+      btn.addEventListener('click',()=>alternarFlagConfiguracao(btn));
+    });
+  }
+
+  async function alternarFlagConfiguracao(btn){
+    const chave=btn.dataset.flagConfig;
+    const novoValor=btn.dataset.flagValor==='true'?'false':'true';
+    const feedback=$('configuracoesFeedback');
+
+    const pergunta=chave==='reservar_estoque_automaticamente' && novoValor==='false'
+      ? 'DESATIVAR a reserva automática?\n\nTODAS as reservas ativas serão LIBERADAS agora e os pedidos deixam de reservar estoque.'
+      : `Confirmar: ${novoValor==='true'?'ATIVAR':'DESATIVAR'}?`;
+
+    if(!confirm(pergunta)) return;
+
+    if(feedback){
+      feedback.classList.remove('hidden');
+      feedback.className='status';
+      feedback.textContent='Salvando configuração...';
+    }
+
+    try{
+      const {error}=await client.from('configuracoes').upsert({chave:chave,valor:novoValor});
+      if(error) throw error;
+      state.configuracoes[chave]=novoValor;
+
+      let sincronia='';
+      if(chave==='reservar_estoque_automaticamente'){
+        // Aplica na hora (RPC v15.13): ON reserva todos os abertos;
+        // OFF libera todas as reservas ativas.
+        const res=await client.rpc('sincronizar_reservas_liberadas');
+        if(res.error) throw res.error;
+        const ped=res.data?.pedidos;
+        const lib=res.data?.reservas_liberadas;
+        sincronia=novoValor==='true'
+          ? ` Reservas sincronizadas${typeof ped==='number'?` para ${ped} pedido(s)`:''}.`
+          : ` Reservas liberadas${typeof lib==='number'?`: ${lib} linha(s)`:''}.`;
+      }
+
+      renderPickingConfig();
+      renderConfiguracoes();
+      if(feedback){
+        feedback.classList.remove('hidden');
+        feedback.className='status ok';
+        feedback.textContent='Configuração salva.'+sincronia;
+      }
+      msg(`Configuração salva (${chave}).`,'ok');
+    }catch(err){
+      if(feedback){
+        feedback.classList.remove('hidden');
+        feedback.className='status err';
+        feedback.textContent='Erro ao salvar configuração: '+(err.message||err);
+      }
+      msg('Erro ao salvar configuração: '+(err.message||err),'err');
+    }
   }
 
   function initMapaRua(){
@@ -7779,6 +8801,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       $('pedidoDataFaturamento').value='';
       renderPedidoCsvPreview();
       await loadPedidos();
+      await recalcularReservaPedidoSeAtiva(pedidoId);
       updateKpis();
       msg(`Pedido ${numero} importado com faturamento em ${fmtDataBr(dataFaturamento)}.`,'ok');
     }catch(err){
@@ -8209,6 +9232,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     const ignoradas=rows.filter(x=>x.resultado==='IGNORADA').length;
     const canceladas=rows.filter(x=>x.resultado==='CANCELADA').length;
     const semPedido=rows.filter(x=>x.resultado==='SEM_PEDIDO').length;
+    const retornoSemPedido=rows.filter(x=>x.resultado==='RETORNO_SEM_PEDIDO').length;
     const nfNaoImportada=rows.filter(x=>x.resultado==='NF_NAO_IMPORTADA').length;
     const pedidoNaoEncontrado=rows.filter(x=>x.resultado==='PEDIDO_NAO_ENCONTRADO').length;
     const conflitos=rows.filter(x=>['CONFLITO','CONFLITO_RELATORIO','PEDIDO_FINALIZADO'].includes(x.resultado)).length;
@@ -8219,6 +9243,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       <span class="status"><strong>JÁ CONCILIADAS:</strong> ${ja}</span>
       <span class="status"><strong>IGNORADAS:</strong> ${ignoradas}</span>
       <span class="status"><strong>CANCELADAS/SEM PEDIDO:</strong> ${canceladas+semPedido}</span>
+      <span class="status"><strong>RETORNO (SEM PEDIDO):</strong> ${retornoSemPedido}</span>
       <span class="${(nfNaoImportada+pedidoNaoEncontrado+conflitos)?'status err':'status'}">
         <strong>PENDÊNCIAS:</strong> ${nfNaoImportada+pedidoNaoEncontrado+conflitos}
       </span>
@@ -8231,6 +9256,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         IGNORADA:'NF IGNORADA',
         CANCELADA:'NF CANCELADA/NULA',
         SEM_PEDIDO:'SEM PEDIDO',
+        RETORNO_SEM_PEDIDO:'RETORNO — SEM PEDIDO (NÃO GERA PENDÊNCIA)',
         NF_NAO_IMPORTADA:'NF NÃO IMPORTADA NO RELATÓRIO DE ITENS',
         PEDIDO_NAO_ENCONTRADO:'PEDIDO NÃO ENCONTRADO NO WMS',
         PEDIDO_FINALIZADO:'PEDIDO JÁ FINALIZADO',
@@ -8247,6 +9273,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         <td>${esc(x.pedido_wms?.numero_pedido||'—')}</td>
         <td>${esc(x.cliente||'—')}</td>
         <td>${esc(x.status_nfe||'—')}</td>
+        <td>${esc(rotuloTipoNota(x.tipo)||x.especie||'—')}</td>
         <td>${x.resultado==='PRONTO'
           ? `<select data-nf-rel-transportadora="${idx}" style="min-width:165px">${opcoesTransportadoraHtml(x.transportadora_id)}</select>${
               x.transportadora_origem==='CSV'
@@ -8258,13 +9285,13 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
           : esc((state.transportadoras||[]).find(t=>String(t.id)===String(x.transportadora_id))?.nome || x.transportadora_rel || '—')}
         </td>
         <td>
-          <span class="${x.resultado==='PRONTO'?'status ok':(x.resultado==='JA_CONCILIADA'?'status':'status err')}"
+          <span class="${x.resultado==='PRONTO'?'status ok':(x.resultado==='JA_CONCILIADA'||x.resultado==='RETORNO_SEM_PEDIDO'?'status':'status err')}"
                 style="padding:3px 7px">
             ${esc(labelResultado(x))}
           </span>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="7" class="muted">Nenhuma relação válida encontrada.</td></tr>';
+    `).join('') || '<tr><td colspan="8" class="muted">Nenhuma relação válida encontrada.</td></tr>';
 
     document.querySelectorAll('[data-nf-rel-transportadora]').forEach(sel=>{
       sel.addEventListener('change',()=>{
@@ -8396,6 +9423,9 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
           /CANCELAD/i.test(statusNfe) ||
           /^NULA$/i.test(especie);
 
+        // v14.13 — tipo de nota vindo da coluna Espécie do relatório.
+        const tipoRel=normalizarTipoNota(especie);
+
         const nfWms=nfsPorNumero.get(nf)||null;
         const pedidoWms=pedidoRel
           ? pedidosPorNormalizado.get(normalizarNumeroPedidoRelacao(pedidoRel))||null
@@ -8404,7 +9434,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         let resultado='PRONTO';
 
         if(cancelada) resultado='CANCELADA';
-        else if(!pedidoRel) resultado='SEM_PEDIDO';
+        else if(!pedidoRel) resultado=tipoRel==='RETORNO'?'RETORNO_SEM_PEDIDO':'SEM_PEDIDO';
         else if(!nfWms) resultado='NF_NAO_IMPORTADA';
         else if(nfWms.ignorada) resultado='IGNORADA';
         else if(!pedidoWms) resultado='PEDIDO_NAO_ENCONTRADO';
@@ -8425,7 +9455,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
           : null;
 
         rows.push({
-          nf,pedido_relatorio:pedidoRel,pedido_wms:pedidoWms,cliente,status_nfe:statusNfe,especie,resultado,
+          nf,pedido_relatorio:pedidoRel,pedido_wms:pedidoWms,cliente,status_nfe:statusNfe,especie,tipo:tipoRel,resultado,
           transportadora_id:transpWms||transpCsv?.id||null,
           transportadora_rel:transportadoraRel||'',
           transportadora_origem:transpWms?'WMS':(transpCsv?'CSV':null)
@@ -8434,18 +9464,39 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
       state.nfPedidoRelRows=rows;
       state.nfPedidoRelArquivo=file.name;
+
+      // v14.13 — grava o tipo de nota lido da coluna Espécie nas NFs mapeadas
+      // (idempotente: reimportar o mesmo relatório não muda nada). NFs de
+      // RETORNO sem pedido deixam de figurar como pendência.
+      let tiposGravados=0;
+      for(const row of rows){
+        if(!row.tipo) continue;
+        try{
+          const {error}=await client.rpc('definir_tipo_nota_cigam',{p_numero_nf:row.nf,p_tipo_nota:row.tipo});
+          if(error) throw error;
+          const linha=(state.nfConsultaRows||[]).find(x=>String(x.numero_nf)===String(row.nf));
+          if(linha) linha.tipo_nota=row.tipo;
+          tiposGravados++;
+        }catch(errTipo){
+          console.error(`Tipo da NF ${row.nf}:`,errTipo);
+        }
+      }
+
       renderRelacaoNfPedido();
 
       const prontos=rows.filter(x=>x.resultado==='PRONTO').length;
       const autoCsv=rows.filter(x=>x.resultado==='PRONTO'&&x.transportadora_origem==='CSV').length;
       const semTransp=rows.filter(x=>x.resultado==='PRONTO'&&!x.transportadora_id).length;
       const nomesSemCadastro=rows.filter(x=>x.transportadora_rel&&x.transportadora_origem===null).length;
+      const retornoSemPedido=rows.filter(x=>x.resultado==='RETORNO_SEM_PEDIDO').length;
       $('nfPedidoRelStatus').textContent=
         `Análise concluída: ${rows.length} NF(s) avaliadas; ${prontos} pronta(s).`+
+        (tiposGravados?` Tipo de nota atualizado pelo relatório em ${tiposGravados} NF(s).`:'')+
+        (retornoSemPedido?` ${retornoSemPedido} NF(s) de RETORNO sem pedido — não geram pendência, mas exigem transportadora.`:'')+
         (autoCsv?` Transportadora vinculada automaticamente pelo relatório em ${autoCsv} NF(s).`:'')+
         (semTransp?` ${semTransp} NF(s) sem transportadora — selecione manualmente para habilitar a conciliação.`:'')+
         (nomesSemCadastro?` ${nomesSemCadastro} nome(s) do relatório sem cadastro idêntico — cadastre na aba Transportadoras (CSV) ou selecione manualmente.`:'');
-      $('nfPedidoRelStatus').className=prontos?'status ok':'status';
+      $('nfPedidoRelStatus').className='status'+((prontos||retornoSemPedido)?' ok':'');
 
     }catch(err){
       console.error(err);
@@ -8463,7 +9514,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     if(!confirm(
       `CONCILIAR AUTOMATICAMENTE ${prontas.length} NF(S)?\\n\\n`+
       `O WMS usará a relação NF × Pedido do relatório e executará a mesma rotina de REGISTRAR NF para cada relação válida.\\n\\n`+
-      `NFs canceladas, ignoradas, sem pedido ou com divergências não serão processadas.`
+      `NFs canceladas, ignoradas, sem pedido, de RETORNO ou com divergências não serão processadas.`
     )) return;
 
     const btn=$('nfPedidoRelConciliarBtn');
@@ -8575,14 +9626,11 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
   async function carregarConsultaNfsImportadas(){
     if(!(state.transportadoras||[]).length) await loadTransportadoras();
+    popularTransportadoraLote();
     const tbody=$('nfConsultaTbody');
-    const resumo=$('nfConsultaResumo');
-    const btn=$('nfConsultaAtualizarBtn');
-    if(!tbody||!resumo||!btn) return;
+    if(!tbody) return;
 
-    btn.disabled=true;
-    tbody.innerHTML='<tr><td colspan="10" class="muted">Carregando notas fiscais...</td></tr>';
-    resumo.innerHTML='<span class="status">Consultando movimentos fiscais e vínculos...</span>';
+    tbody.innerHTML='<tr><td colspan="11" class="muted">Carregando notas fiscais...</td></tr>';
 
     try{
       const [itens,links,controles]=await Promise.all([
@@ -8598,7 +9646,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         ),
         carregarTodasPaginasTabela(
           'nf_controle',
-          'numero_nf,categoria,motivo,transportadora_id,atualizado_em',
+          'numero_nf,categoria,motivo,tipo_nota,transportadora_id,atualizado_em',
           'numero_nf'
         )
       ]);
@@ -8617,6 +9665,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
           {
             categoria:String(c.categoria||'EXPEDICAO').toUpperCase(),
             motivo:String(c.motivo||'').trim(),
+            tipo_nota:String(c.tipo_nota||'').trim().toUpperCase()||'VENDA DIRETA',
             transportadora_id:c.transportadora_id||null
           }
         ])
@@ -8661,6 +9710,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
         const controle=controlePorNf.get(x.numero_nf)||{
           categoria:'EXPEDICAO',
           motivo:'',
+          tipo_nota:'VENDA DIRETA',
           transportadora_id:null
         };
         const transportadora=(state.transportadoras||[]).find(t=>String(t.id)===String(controle.transportadora_id));
@@ -8679,6 +9729,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
           conciliada:vinculos.length>0,
           categoria:controle.categoria,
           motivo:controle.motivo,
+          tipo_nota:String(controle.tipo_nota||'VENDA DIRETA').toUpperCase(),
           ignorada:controle.categoria==='IGNORADA'
         };
       }).sort((a,b)=>{
@@ -8695,92 +9746,126 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       console.error(err);
       state.nfConsultaRows=[];
       state.nfConsultaCarregada=false;
-      resumo.innerHTML=`<span class="status err">Erro ao consultar NFs: ${esc(err.message||err)}</span>`;
-      tbody.innerHTML='<tr><td colspan="10" class="muted">Não foi possível carregar a consulta.</td></tr>';
-    }finally{
-      btn.disabled=false;
+      tbody.innerHTML='<tr><td colspan="11" class="muted">Não foi possível carregar a consulta.</td></tr>';
     }
   }
 
   function renderConsultaNfsImportadas(){
     const tbody=$('nfConsultaTbody');
-    const resumo=$('nfConsultaResumo');
-    if(!tbody||!resumo) return;
+    if(!tbody) return;
 
     const rows=state.nfConsultaRows||[];
     const busca=String($('nfConsultaBusca')?.value||'').trim().toLowerCase();
     const filtro=String($('nfConsultaFiltro')?.value||'PENDENTES').toUpperCase();
 
-    const total=rows.length;
-    const ignoradas=rows.filter(x=>x.ignorada).length;
-    const conciliadas=rows.filter(x=>!x.ignorada && x.conciliada).length;
-    const pendentes=rows.filter(x=>!x.ignorada && !x.conciliada).length;
-    const semTransportadora=rows.filter(x=>!x.transportadora_id).length;
-
-    resumo.innerHTML=`
-      <span class="status"><strong>TOTAL:</strong> ${total}</span>
-      <span class="status ok"><strong>CONCILIADAS:</strong> ${conciliadas}</span>
-      <span class="${pendentes?'status err':'status ok'}"><strong>PENDENTES:</strong> ${pendentes}</span>
-      <span class="${semTransportadora?'status err':'status ok'}"><strong>SEM TRANSPORTADORA:</strong> ${semTransportadora}</span>
-      <span class="status"><strong>IGNORADAS:</strong> ${ignoradas}</span>
-    `;
+    const situacaoDe=x=>situacaoConsultaNf(x);
 
     const filtradas=rows.filter(x=>{
-      if(filtro==='PENDENTES' && (x.conciliada || x.ignorada)) return false;
-      if(filtro==='CONCILIADAS' && (!x.conciliada || x.ignorada)) return false;
-      if(filtro==='IGNORADAS' && !x.ignorada) return false;
+      const sit=situacaoDe(x);
+      if(filtro==='PENDENTES' && sit!=='PENDENTE') return false;
+      if(filtro==='CONCILIADAS' && sit!=='CONCILIADA') return false;
+      if(filtro==='IGNORADAS' && sit!=='IGNORADA') return false;
+      if(filtro==='RETORNO' && String(x.tipo_nota||'').toUpperCase()!=='RETORNO') return false;
       if(filtro==='SEM_TRANSPORTADORA' && x.transportadora_id) return false;
 
       if(!busca) return true;
 
       const pedidos=(x.pedidos||[]).map(p=>p.numero_pedido).join(' ');
       const clientes=(x.clientes||[]).join(' ');
-      return `${x.numero_nf} ${clientes} ${pedidos} ${x.transportadora_nome||''}`.toLowerCase().includes(busca);
+      return `${x.numero_nf} ${clientes} ${pedidos} ${x.transportadora_nome||''} ${rotuloTipoNota(x.tipo_nota)}`.toLowerCase().includes(busca);
     });
 
-    tbody.innerHTML=filtradas.map(x=>{
+    // v15.8 — ordenação por coluna (setas no cabeçalho)
+    const ord=state.nfConsultaOrdenacao||(state.nfConsultaOrdenacao={campo:'',direcao:'asc'});
+    if(ord.campo){
+      const fator=ord.direcao==='desc'?-1:1;
+      const valorOrd=x=>{
+        switch(ord.campo){
+          case 'numero_nf': return Number(x.numero_nf)||0;
+          case 'data_nf': return String(x.data_nf||'');
+          case 'itens': return Number(x.itens)||0;
+          case 'valor_total': return Number(x.tem_valor?x.valor_total:0)||0;
+          case 'situacao': return situacaoConsultaNf(x);
+          case 'tipo_nota': return rotuloTipoNota(x.tipo_nota);
+          case 'transportadora': return String(x.transportadora_nome||'').toLowerCase();
+        }
+        return '';
+      };
+      filtradas.sort((a,b)=>{
+        const va=valorOrd(a),vb=valorOrd(b);
+        return (va>vb?1:(va<vb?-1:0))*fator;
+      });
+    }
+
+    // v15.1 — paginação da grade (50 linhas por página)
+    const pagNf=v15Paginar(filtradas,state.nfConsultaPagina,V15_TAM_PAGINA);
+    state.nfConsultaPagina=pagNf.pagina;
+    state.nfConsultaPaginas=pagNf.totalPaginas;
+    const nfPaginadas=filtradas.slice(pagNf.inicio,pagNf.fim);
+
+    tbody.innerHTML=nfPaginadas.map((x,idx)=>{
+      const numLinha=pagNf.inicio+idx+1;
       const pedidos=x.pedidos||[];
+      const loteOk=!x.ignorada&&!x.transportadora_id;
       const pedidosTexto=pedidos.length ? pedidos.map(p=>p.numero_pedido).join(', ') : '—';
       const statusTexto=pedidos.length
         ? [...new Set(pedidos.map(statusPedidoConsultaNf))].join(', ')
-        : '—';
+        : '';
 
       const clienteTexto=(x.clientes||[]).length ? x.clientes.join(' / ') : '—';
+      const sit=situacaoConsultaNf(x);
+      const retornoNF=sit==='RETORNO';
 
       const conciliacao=x.ignorada
-        ? `<span class="status" style="padding:3px 7px"><strong>IGNORADA</strong>${x.motivo?` · ${esc(x.motivo)}`:''}</span>`
+        ? `<span class="status" style="padding:1px 7px;font-size:9px" title="${esc(x.motivo?`Ignorada · ${x.motivo}`:'Ignorada')}"><strong>IGNORADA</strong></span>`
         : (x.conciliada
-            ? `<span class="status ok" style="padding:3px 7px">CONCILIADA</span>`
-            : `<span class="status err" style="padding:3px 7px">PENDENTE</span>`);
+            ? `<span class="status ok" style="padding:1px 7px;font-size:9px">CONCILIADA</span>`
+            : (retornoNF
+                ? `<span class="status" style="padding:1px 7px;font-size:9px" title="NF sem pedido vinculado · tipo ${esc(rotuloTipoNota(x.tipo_nota))}"><strong>${esc(rotuloSemPedidoNf(x.tipo_nota))}</strong></span>`
+                : `<span class="status err" style="padding:1px 7px;font-size:9px">PENDENTE</span>`));
 
-      return `<tr>
-        <td class="mono"><strong>${esc(x.numero_nf)}</strong></td>
+      // v14.13 — NF de RETORNO sem pedido não oferece conciliação: só IGNORAR.
+      const acoes=x.ignorada
+        ? `<button type="button" class="secondary v15-btn-ic" data-nf-reativar="${esc(x.numero_nf)}" title="Reativar NF">${v15Icone('refresh')}</button>`
+        : (retornoNF&&!x.conciliada
+            ? `<button type="button" class="secondary v15-btn-ic" data-nf-ignorar="${esc(x.numero_nf)}" title="Ignorar NF">${v15Icone('alerta')}</button>`
+            : `${x.conciliada
+                  ? `<button type="button" class="secondary v15-btn-ic" data-nf-conciliar="${esc(x.numero_nf)}" title="Conciliar outro pedido">${v15Icone('repeat')}</button>`
+                  : `<button type="button" class="primary v15-btn-ic" data-nf-conciliar="${esc(x.numero_nf)}" title="Conciliar com um pedido">${v15Icone('repeat')}</button>`}
+               <button type="button" class="secondary v15-btn-ic" data-nf-ignorar="${esc(x.numero_nf)}" title="Ignorar NF">${v15Icone('alerta')}</button>`);
+
+      return `<tr data-linha-nf="${esc(x.numero_nf)}">
+        <td class="linha-num">${numLinha}</td>
+        <td style="text-align:center">${loteOk?`<input type="checkbox" class="nf-lote-check" value="${esc(x.numero_nf)}" aria-label="Marcar NF ${esc(x.numero_nf)}">`:''}</td>
+        <td class="mono"><a class="link-id" data-detalhe-nf="${esc(x.numero_nf)}" title="Abrir detalhes da NF"><strong>${esc(x.numero_nf)}</strong></a></td>
         <td>${esc(fmtDataBr(x.data_nf))}</td>
-        <td>${esc(clienteTexto)}</td>
+        <td class="v14-nf-cliente" title="${esc(clienteTexto)}">${esc(clienteTexto)}</td>
         <td>${esc(x.itens)}</td>
         <td><strong>${x.tem_valor?fmtMoedaBRL(x.valor_total):'—'}</strong></td>
         <td>${conciliacao}</td>
-        <td>${esc(pedidosTexto)}</td>
-        <td>${esc(statusTexto)}</td>
-        <td style="min-width:190px">
-          <select data-nf-transportadora-select aria-label="Transportadora da NF ${esc(x.numero_nf)}" style="min-width:175px">
-            ${opcoesTransportadoraHtml(x.transportadora_id)}
-          </select>
-          <button type="button" class="secondary" data-nf-transportadora-save="${esc(x.numero_nf)}" style="margin-top:4px;width:100%">SALVAR TRANSPORTADORA</button>
+        <td>${x.ignorada
+          ? '<span class="muted">—</span>'
+          : `<select data-nf-tipo-select="${esc(x.numero_nf)}" aria-label="Tipo da NF ${esc(x.numero_nf)}">${opcoesTipoNotaHtml(x.tipo_nota)}</select>`}</td>
+        <td class="v14-nf-pedidos" title="${esc(statusTexto?`Status do pedido: ${statusTexto}`:pedidosTexto)}">${esc(pedidosTexto)}</td>
+        <td>
+          <div class="nf-transp-inline">
+            <select data-nf-transportadora-select aria-label="Transportadora da NF ${esc(x.numero_nf)}">
+              ${opcoesTransportadoraHtml(x.transportadora_id)}
+            </select>
+            <button type="button" class="secondary v15-btn-ic" data-nf-transportadora-save="${esc(x.numero_nf)}" title="Salvar transportadora">${v15Icone('check')}</button>
+          </div>
         </td>
         <td>
-          <div class="row-actions" style="gap:5px;flex-wrap:nowrap">
-            ${x.ignorada
-              ? `<button type="button" class="secondary" data-nf-reativar="${esc(x.numero_nf)}">REATIVAR</button>`
-              : `${x.conciliada
-                    ? `<button type="button" class="secondary" data-nf-conciliar="${esc(x.numero_nf)}">CONCILIAR OUTRO</button>`
-                    : `<button type="button" class="primary" data-nf-conciliar="${esc(x.numero_nf)}">CONCILIAR</button>`}
-                 <button type="button" class="secondary" data-nf-ignorar="${esc(x.numero_nf)}">IGNORAR</button>`}
+          <div class="row-actions" style="gap:4px;flex-wrap:nowrap">
+            ${acoes}
           </div>
         </td>
       </tr>`;
-    }).join('') || '<tr><td colspan="10" class="muted">Nenhuma NF encontrada para este filtro.</td></tr>';
+    }).join('') || '<tr><td colspan="12" class="muted">Nenhuma NF encontrada para este filtro.</td></tr>';
 
+    document.querySelectorAll('[data-nf-tipo-select]').forEach(sel=>{
+      sel.addEventListener('change',()=>alterarTipoNotaLista(sel.dataset.nfTipoSelect,sel.value));
+    });
     document.querySelectorAll('[data-nf-conciliar]').forEach(btn=>{
       btn.addEventListener('click',()=>conciliarNfDaLista(btn.dataset.nfConciliar));
     });
@@ -8793,6 +9878,39 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     document.querySelectorAll('[data-nf-transportadora-save]').forEach(btn=>{
       btn.addEventListener('click',()=>salvarTransportadoraNf(btn.dataset.nfTransportadoraSave,btn.closest('tr')?.querySelector('[data-nf-transportadora-select]')));
     });
+
+    // v15.1 — rodapé da grade: contador + paginação completa
+    const footNf=$('nfGradeFoot');
+    if(footNf){
+      footNf.innerHTML=v15FootGradeHtml(
+        `Página ${pagNf.pagina} de ${pagNf.totalPaginas} · ${pagNf.total} NF(s) exibida(s)`,
+        pagNf.pagina,pagNf.totalPaginas,'nf');
+    }
+
+    // v15.8 — setas de ordenação do cabeçalho
+    const ord2=state.nfConsultaOrdenacao||{campo:'',direcao:'asc'};
+    document.querySelectorAll('.nf-sort').forEach(btn=>{
+      const campoBtn=btn.dataset.sortNf;
+      if(campoBtn===ord2.campo){
+        btn.classList.add('ativo');
+        btn.textContent=ord2.direcao==='asc' ? '↑' : '↓';
+      }else{
+        btn.classList.remove('ativo');
+        btn.textContent='↕';
+      }
+      btn.onclick=()=>{
+        const o=state.nfConsultaOrdenacao||(state.nfConsultaOrdenacao={campo:'',direcao:'asc'});
+        if(o.campo===campoBtn){
+          o.direcao = o.direcao==='asc' ? 'desc' : 'asc';
+        }else{
+          o.campo=campoBtn;
+          o.direcao='asc';
+        }
+        renderConsultaNfsImportadas();
+      };
+    });
+
+    atualizarBarraLoteNf();
   }
 
   async function ignorarNfDaLista(numeroNf){
@@ -8979,8 +10097,20 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   }
 
   $('nfConsultaAtualizarBtn')?.addEventListener('click',carregarConsultaNfsImportadas);
+  $('nfConsultaTbody')?.addEventListener('change',e=>{
+    if(e.target?.classList?.contains('nf-lote-check')) atualizarBarraLoteNf();
+  });
+  $('nfLoteCheckTodos')?.addEventListener('change',()=>{
+    const marcar=$('nfLoteCheckTodos').checked;
+    caixasVisiveisLoteNf().forEach(c=>{c.checked=marcar;});
+    atualizarBarraLoteNf();
+  });
+  $('nfLoteTransportadora')?.addEventListener('change',atualizarBarraLoteNf);
+  $('nfLoteAplicarBtn')?.addEventListener('click',aplicarTransportadoraEmLote);
   $('nfConsultaBusca')?.addEventListener('input',()=>state.nfConsultaCarregada&&renderConsultaNfsImportadas());
   $('nfConsultaFiltro')?.addEventListener('change',()=>state.nfConsultaCarregada&&renderConsultaNfsImportadas());
+
+
 
   async function extrairLinhasRelatorioPdf(file){
     if(!window.pdfjsLib) throw new Error('Biblioteca PDF.js não foi carregada. Verifique a conexão com a internet.');
@@ -9210,11 +10340,18 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       x.sku=prod?.sku||codigo;
       x.tagWms=prod?.tag||'';
       x.unidadeMedida=String(prod?.unidade_medida||'').trim().toUpperCase();
+      // v14.12 — base de quantidade configurável: Saldo (padrão) ou Quantidade
+      // do pedido. Relatórios que incluem pedidos já faturados trazem saldo
+      // zero; com "QUANTIDADE" o item entra com a quantidade original.
+      const usaQuantidade=baseQuantidadeRelatorio()==='QUANTIDADE';
+      const base=usaQuantidade?Number(x.quantidade||0):Number(x.saldo||0);
       if(!prod) x.erros.push('Material/SKU não cadastrado no WMS');
-      if(!Number.isFinite(x.saldo)||x.saldo<0) x.erros.push('Saldo inválido');
-      const fracionado=Math.abs(x.saldo-Math.round(x.saldo))>0.000001;
-      if(fracionado && x.unidadeMedida!=='MI') x.erros.push(`Saldo fracionado não permitido para unidade ${x.unidadeMedida||'não informada'}; apenas MI aceita fração`);
-      x.caixas=x.unidadeMedida==='MI'?Number(Number(x.saldo).toFixed(6)):Math.round(x.saldo);
+      if(!Number.isFinite(base)||base<0) x.erros.push(usaQuantidade?'Quantidade inválida':'Saldo inválido');
+      const fracionado=Math.abs(base-Math.round(base))>0.000001;
+      if(fracionado && x.unidadeMedida!=='MI') x.erros.push(usaQuantidade
+        ? `Quantidade fracionada não permitida para unidade ${x.unidadeMedida||'não informada'}; apenas MI aceita fração`
+        : `Saldo fracionado não permitido para unidade ${x.unidadeMedida||'não informada'}; apenas MI aceita fração`);
+      x.caixas=x.unidadeMedida==='MI'?Number(base.toFixed(6)):Math.round(base);
       x.preco_unitario=x.quantidade>0 && x.tem_preco_unitario
         ? Number((x.preco_ponderado/x.quantidade).toFixed(4)) : null;
       x.preco_total=x.tem_preco?Number(x.preco_total.toFixed(2)):null;
@@ -9271,6 +10408,13 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
 
   function modoSomenteValoresRelatorio(){
     return $('pedidoRelatorioModo')?.value==='VALORES';
+  }
+
+  // v14.12 — base de quantidade usada na consolidação dos itens do relatório:
+  // SALDO (padrão, comportamento histórico) ou QUANTIDADE (quantidade original
+  // do pedido, para relatórios que incluem pedidos já faturados).
+  function baseQuantidadeRelatorio(){
+    return $('pedidoRelatorioBaseQuantidade')?.value==='QUANTIDADE'?'QUANTIDADE':'SALDO';
   }
 
   function compararPedidoRelatorio(novo,existente,itensExistentes,dataFaturamentoAlvo){
@@ -9514,7 +10658,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       </span>`;
 
     const totalItens=a.reduce((n,x)=>n+x.pedido.itens.filter(i=>i.caixas>0).length,0);
-    cigamRelatorioStatus(`${a.length} pedidos reconhecidos • ${totalItens} itens com saldo • idênticos serão descartados automaticamente.`,'ok');
+    cigamRelatorioStatus(`${a.length} pedidos reconhecidos • ${totalItens} itens (base: ${baseQuantidadeRelatorio()==='QUANTIDADE'?'quantidade do pedido':'saldo'}) • idênticos serão descartados automaticamente.`,'ok');
     $('pedidoRelatorioPreview').classList.remove('hidden');
 
     $('pedidoRelatorioTbody').innerHTML=a.map((x,idx)=>{
@@ -9646,6 +10790,13 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     else atualizarBotaoAplicarRelatorio();
   }
 
+  // v14.12 — trocar a base de quantidade reprocessa o relatório carregado,
+  // pois os itens já foram consolidados com a base anterior.
+  function alterarBaseQuantidadeRelatorioCigam(){
+    if($('pedidoRelatorioPdf')?.files?.[0] && (state.pedidoRelatorioAnalise||[]).length)
+      analisarRelatorioCigam();
+  }
+
   async function aplicarRelatorioCigam(){
     const somenteValores=modoSomenteValoresRelatorio();
     const selecionados=(state.pedidoRelatorioAnalise||[]).filter(x=>x.selecionado&&(
@@ -9664,6 +10815,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     $('aplicarPedidoRelatorioBtn').disabled=true;
     $('analisarPedidoRelatorioBtn').disabled=true;
     $('pedidoRelatorioModo').disabled=true;
+    $('pedidoRelatorioBaseQuantidade').disabled=true;
     let feitos=0;
     try{
       for(const x of selecionados){
@@ -9712,6 +10864,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
     }finally{
       $('analisarPedidoRelatorioBtn').disabled=false;
       $('pedidoRelatorioModo').disabled=false;
+      $('pedidoRelatorioBaseQuantidade').disabled=false;
       atualizarBotaoAplicarRelatorio();
     }
   }
@@ -9917,6 +11070,7 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
   $('analisarPedidoRelatorioBtn').addEventListener('click',analisarRelatorioCigam);
   $('aplicarPedidoRelatorioBtn').addEventListener('click',aplicarRelatorioCigam);
   $('pedidoRelatorioModo').addEventListener('change',alterarModoRelatorioCigam);
+  $('pedidoRelatorioBaseQuantidade').addEventListener('change',alterarBaseQuantidadeRelatorioCigam);
   $('limparPedidoRelatorioBtn').addEventListener('click',limparRelatorioCigam);
 
 
@@ -11105,8 +12259,19 @@ html, body, button, input, select, textarea, table, th, td, label, small, strong
       loadEstoque();
     }else if(tab==='dashboard'){
       loadEstoque().then(()=>updateKpis());
+    }else if(tab==='notasFiscais'){
+      carregarConsultaNfsImportadas();
+    }else if(tab==='configuracoes'){
+      renderConfiguracoes();
+    }else if(tab==='pessoas'){
+      if(!(state.pessoas||[]).length) loadPessoas(); else renderPessoas();
     }
+    const tituloMod=document.getElementById('v15ModuloTitulo');
+    if(tituloMod) tituloMod.textContent=(btn.textContent||'').trim();
   }));
+  const abaInicial=document.querySelector('[data-tab].active');
+  const tituloInicial=document.getElementById('v15ModuloTitulo');
+  if(abaInicial&&tituloInicial) tituloInicial.textContent=(abaInicial.textContent||'').trim();
 
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -12609,9 +13774,6 @@ Continuar?`);
   // globalmente no document, sem depender deste campo estar com foco.
   $('confEan').addEventListener('change',()=>{});
 
-  $('consultarTagBtn').addEventListener('click', consultarTag);
-  $('sugerirLocalBtn').addEventListener('click', sugerirLocalVazio);
-  $('consultaTag').addEventListener('keydown', e => { if (e.key === 'Enter') consultarTag(); });
   $('mapaRua').addEventListener('change', renderMapa);
   $('mapaLinha').addEventListener('change', renderMapa);
   $('recarregarMapa').addEventListener('click', async () => { await loadEstoque(); renderMapa(); });
@@ -12627,16 +13789,18 @@ $('produtoBusca').addEventListener('input',()=>{
   });
   $('exportarEstoqueCsvBtn').addEventListener('click',exportarEstoqueCsv);
 
-  $('estoqueBusca').addEventListener('input',()=>{
-    state.estoqueEnderecoSelecionado = null;
-    state.estoqueProdutoSelecionado = null;
-    renderEstoque();
-  });
   $('pedidoAtualizarPendenciasPicking').addEventListener('click',atualizarPendenciasPickingPedidos);
   $('pedidoPendenciasPorPedidoBtn').addEventListener('click',()=>renderPendenciasPickingDetalhes('PEDIDO'));
   $('pedidoPendenciasConsolidadoBtn').addEventListener('click',()=>renderPendenciasPickingDetalhes('CONSOLIDADO'));
   $('pedidoPendenciasFecharBtn').addEventListener('click',()=>$('pedidoPendenciasDetalhe').classList.add('hidden'));
   $('pedidoBusca').addEventListener('input',renderPedidos);
+
+  // v15.6 — o resumo truncado da linha de filtros mostra o texto completo no title
+  const resumoLinhaEl=$('pedidoPendenciasPickingResumo');
+  if(resumoLinhaEl){
+    new MutationObserver(()=>{ resumoLinhaEl.title=resumoLinhaEl.textContent||''; })
+      .observe(resumoLinhaEl,{childList:true,characterData:true,subtree:true});
+  }
 
   document.querySelectorAll('.pedido-status-filter').forEach(chk=>{
     chk.addEventListener('change',()=>{
@@ -12684,8 +13848,9 @@ $('produtoBusca').addEventListener('input',()=>{
   }
 
   $('recarregarProdutos').addEventListener('click',loadProdutos);
-  $('recarregarEstoque').addEventListener('click',loadEstoque);
-  $('recarregarPedidos').addEventListener('click',loadPedidos);
+  /* v15.5: botão "Atualizar pedidos" removido — o filtro é dinâmico e a carga acontece no login */
+  /* v15.11: no estoque, "Atualizar estoque" e "Filtros" foram removidos — a carga
+     acontece no login/refreshAll e a barra da tabela fica com busca + export CSV */
 })();
 </script>
 <script id="v12-enhancements">
@@ -12706,9 +13871,10 @@ $('produtoBusca').addEventListener('input',()=>{
     const grupos = [
       ['Visão geral',  ['dashboard']],
       ['Operação',     ['conferencia','picking','movimentacoes','transferencia','inventario']],
-      ['Cadastros',    ['produtos','enderecos','transportadoras','estoque']],
-      ['Gestão',       ['pedidos','notasFiscais','etiquetas']],
-      ['Análise',      ['movimentacoesCigam','mapa']]
+      ['Cadastros',    ['produtos','enderecos','transportadoras','pessoas','estoque']],
+      ['Gestão',       ['pedidos','importacoes','notasFiscais','etiquetas']],
+      ['Análise',      ['movimentacoesCigam','mapa']],
+      ['Sistema',      ['configuracoes']]
     ];
     let sentinel = brand.nextSibling;
     const colocar = (el) => {
@@ -12727,7 +13893,7 @@ $('produtoBusca').addEventListener('input',()=>{
     }
     const chip = document.createElement('div');
     chip.className = 'tabs-version';
-    chip.textContent = 'WMS 3B · v14.10';
+    chip.textContent = 'WMS 3B · v15.16';
     tabs.appendChild(chip);
   }catch(e){ console.warn('[v12] menu lateral:', e); }
 
@@ -12871,6 +14037,7 @@ const MENU_ICONS = {
   dashboard:        IC('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
   conferencia:      IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9z"/><path d="M9.5 13l2 2 3.5-3.5"/>'),
   picking:          IC('<path d="M7 17L17 7"/><path d="M9 7h8v8"/>'),
+  importacoes:      IC('<path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'),
   movimentacoes:    IC('<path d="M7 4v16"/><path d="M4 7l3-3 3 3"/><path d="M17 20V4"/><path d="M14 17l3 3 3-3"/>'),
   transferencia:    IC('<path d="M20 8H4"/><path d="M7 5L4 8l3 3"/><path d="M4 16h16"/><path d="M17 13l3 3-3 3"/>'),
   inventario:       IC('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/>'),
@@ -12882,7 +14049,9 @@ const MENU_ICONS = {
   notasFiscais:     IC('<path d="M5 3h14v18l-2.3-1.6-2.3 1.6-2.4-1.6L9.6 21l-2.3-1.6L5 21V3z"/><path d="M9 8h6"/><path d="M9 12h6"/>'),
   etiquetas:        IC('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7.5l9 6 9-6"/>'),
   movimentacoesCigam: IC('<path d="M4 20h16"/><path d="M7 20v-7"/><path d="M12 20V6"/><path d="M17 20v-10"/>'),
-  mapa:             IC('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/>')
+  mapa:             IC('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/>'),
+  pessoas:          IC('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  configuracoes:    IC('<circle cx="12" cy="12" r="3"/><path d="' + "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" + '"/>')
 };
 const FUNNEL = IC('<path d="M3 5h18l-7 8.5V19l-4 2.5v-8L3 5z"/>');
 const XMARK  = IC('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>');
@@ -12945,8 +14114,11 @@ const RAILS = [
     filters:[ {type:'check', label:'Status', col:2} ] },
   { tbody:'transportadorasTbody', hint:'transportadora', pills:[1],
     filters:[ {type:'check', label:'Status', col:1} ] },
-  { tbody:'estoqueTbody', hint:'SKU, produto ou endereço', pills:[],
-    filters:[ {type:'check', label:'TAG', col:1}, {type:'check', label:'Rua', col:4} ] },
+  /* v15.11 — estoque: barra sem botão "Filtros" (noFilterBtn) e sem facetas
+     (filters vazio); o botão EXPORTAR ESTOQUE CSV é movido para a linha da
+     busca via toolbarExtraId. */
+  { tbody:'estoqueTbody', hint:'SKU, produto ou endereço', pills:[], noFilterBtn:true,
+    filters:[], toolbarExtraId:'exportarEstoqueCsvBtn' },
   { tbody:'movTbody', hint:'SKU, item, local ou observação', pills:[1],
     filters:[ {type:'check', label:'Tipo de ajuste', col:1}, {type:'check', label:'Unidade', col:6},
               {type:'check', label:'Local', col:7}, {type:'date', label:'Data / hora', col:0} ] },
@@ -12963,12 +14135,10 @@ const RAILS = [
               {type:'check', label:'Cadastro', col:8} ] },
   { tbody:'nfPedidoRelTbody', hint:'NF, pedido, cliente ou transportadora', pills:[4,6],
     filters:[ {type:'check', label:'Status NF-e', col:4}, {type:'check', label:'Resultado', col:6} ] },
-  { tbody:'nfConsultaTbody', hint:'NF, cliente, pedido ou transportadora', pills:[5,7],
-    filters:[ {type:'check', label:'Conciliação', col:5}, {type:'check', label:'Status do pedido', col:7},
-              {type:'date', label:'Data da NF', col:1} ] },
-  { tbody:'pedidosTbody', hint:'pedido, cliente, cidade ou NF', pills:[3,4],
-    filters:[ {type:'check', label:'Status', col:3}, {type:'check', label:'Faturamento', col:4},
-              {type:'check', label:'Cidade / UF', col:2}, {type:'date', label:'Criado em', col:8} ] },
+  // v15.3 — nfConsultaTbody sai da barra v14 (mesma razão dos pedidos: a busca
+  // própria da aba é o único filtro e a barra v14 não funciona com paginação).
+  // v15.2 — pedidosTbody sai da barra v14: a sub-aba PEDIDOS passa a ter um único
+  // filtro (busca do topo + Filtros de status recolhido), compatível com a paginação.
   { tbody:'pedidoRelatorioTbody', hint:'pedido ou cliente', pills:[6,7],
     filters:[ {type:'check', label:'Faturamento', col:3}, {type:'check', label:'Status', col:6},
               {type:'check', label:'Comparação', col:7} ] },
@@ -13035,10 +14205,15 @@ function buildList(cfg){
 
   /* ----- toolbar ----- */
   const toolbar = document.createElement('div'); toolbar.className = 'v14-toolbar';
-  const filterBtn = document.createElement('button');
-  filterBtn.type = 'button'; filterBtn.className = 'v14-filterbtn';
-  filterBtn.innerHTML = '<span class="v14-fic">' + FUNNEL + '</span><span>Filtros</span><span class="v14-badge"></span>';
-  const badge = filterBtn.querySelector('.v14-badge');
+  /* v15.11 — cfg.noFilterBtn: barra sem o botão "Filtros" (estoque);
+     cfg.toolbarExtraId: botão externo movido para dentro da barra, na linha do filtro. */
+  let filterBtn = null, badge = null;
+  if (!cfg.noFilterBtn){
+    filterBtn = document.createElement('button');
+    filterBtn.type = 'button'; filterBtn.className = 'v14-filterbtn';
+    filterBtn.innerHTML = '<span class="v14-fic">' + FUNNEL + '</span><span>Filtros</span><span class="v14-badge"></span>';
+    badge = filterBtn.querySelector('.v14-badge');
+  }
   const search = document.createElement('input');
   search.type = 'search'; search.className = 'v14-tsearch';
   search.placeholder = 'Buscar ' + cfg.hint + '...';
@@ -13047,39 +14222,49 @@ function buildList(cfg){
   const countEl = document.createElement('span'); countEl.className = 'v14-count';
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button'; clearBtn.className = 'v14-clearbtn'; clearBtn.textContent = 'Limpar';
-  toolbar.appendChild(filterBtn); toolbar.appendChild(search);
-  toolbar.appendChild(chips); toolbar.appendChild(countEl); toolbar.appendChild(clearBtn);
+  if (filterBtn) toolbar.appendChild(filterBtn);
+  toolbar.appendChild(search);
+  toolbar.appendChild(chips);
+  if (cfg.toolbarExtraId){
+    const extraEl = document.getElementById(cfg.toolbarExtraId);
+    if (extraEl){ extraEl.style.display = ''; toolbar.appendChild(extraEl); }
+  }
+  toolbar.appendChild(countEl); toolbar.appendChild(clearBtn);
   list.insertBefore(toolbar, zone);
 
   /* ----- drawer ----- */
-  const drawer = document.createElement('aside');
-  drawer.className = 'v14-drawer'; drawer.setAttribute('aria-label', 'Filtros da lista');
-  const dhead = document.createElement('div'); dhead.className = 'v14-drawer-head';
-  dhead.innerHTML = '<b>Filtros</b>';
-  const dcount = document.createElement('span'); dcount.className = 'v14-dhead-count';
-  const dclose = document.createElement('button');
-  dclose.type = 'button'; dclose.className = 'v14-dclose'; dclose.title = 'Fechar (Esc)';
-  dclose.innerHTML = XMARK;
-  dhead.appendChild(dcount); dhead.appendChild(dclose);
-  const dbody = document.createElement('div'); dbody.className = 'v14-drawer-body';
-  const dfoot = document.createElement('div'); dfoot.className = 'v14-drawer-foot';
-  const dclear = document.createElement('button');
-  dclear.type = 'button'; dclear.className = 'v14-dclear'; dclear.textContent = 'Limpar filtros';
-  dfoot.appendChild(dclear);
-  drawer.appendChild(dhead); drawer.appendChild(dbody); drawer.appendChild(dfoot);
-  document.body.appendChild(drawer);
+  /* v15.11 — o drawer de facetas só existe quando há botão "Filtros" */
+  let drawer = null, dbody = null, dcount = null, dclear = null, dnote = null;
+  if (filterBtn){
+    drawer = document.createElement('aside');
+    drawer.className = 'v14-drawer'; drawer.setAttribute('aria-label', 'Filtros da lista');
+    const dhead = document.createElement('div'); dhead.className = 'v14-drawer-head';
+    dhead.innerHTML = '<b>Filtros</b>';
+    dcount = document.createElement('span'); dcount.className = 'v14-dhead-count';
+    const dclose = document.createElement('button');
+    dclose.type = 'button'; dclose.className = 'v14-dclose'; dclose.title = 'Fechar (Esc)';
+    dclose.innerHTML = XMARK;
+    dhead.appendChild(dcount); dhead.appendChild(dclose);
+    dbody = document.createElement('div'); dbody.className = 'v14-drawer-body';
+    const dfoot = document.createElement('div'); dfoot.className = 'v14-drawer-foot';
+    dclear = document.createElement('button');
+    dclear.type = 'button'; dclear.className = 'v14-dclear'; dclear.textContent = 'Limpar filtros';
+    dfoot.appendChild(dclear);
+    drawer.appendChild(dhead); drawer.appendChild(dbody); drawer.appendChild(dfoot);
+    document.body.appendChild(drawer);
 
-  function openDrawer(){
-    closeOpenDrawer();
-    ensureScrim();
-    drawer.classList.add('open'); scrimEl.classList.add('show');
-    openDrawerEl = drawer;
+    const openDrawer = function(){
+      closeOpenDrawer();
+      ensureScrim();
+      drawer.classList.add('open'); scrimEl.classList.add('show');
+      openDrawerEl = drawer;
+    };
+    filterBtn.addEventListener('click', () => {
+      if (openDrawerEl === drawer) closeOpenDrawer(); else openDrawer();
+    });
+    dclose.addEventListener('click', closeOpenDrawer);
+    dclear.addEventListener('click', () => { clearAll(); });
   }
-  filterBtn.addEventListener('click', () => {
-    if (openDrawerEl === drawer) closeOpenDrawer(); else openDrawer();
-  });
-  dclose.addEventListener('click', closeOpenDrawer);
-  dclear.addEventListener('click', () => { clearAll(); });
 
   const state = { search:'', sets:cfg.filters.filter(f=>f.type==='check').map(()=>new Set()), from:null, to:null };
   const origVal = new Map(); // valor normalizado -> texto original (para os chips)
@@ -13087,7 +14272,7 @@ function buildList(cfg){
   const groups = cfg.filters.map(f => ({ cfg:f, head:null, box:null, rows:[], sig:'', setIdx:-1, from:null, to:null, skipped:false, moreBtn:null }));
   let setIdxCounter = 0;
   groups.forEach(g => { if (g.cfg.type === 'check') g.setIdx = setIdxCounter++; });
-  groups.forEach(g => {
+  if (filterBtn) groups.forEach(g => {
     if (g.cfg.type === 'check'){
       const head = document.createElement('div'); head.className = 'v14-grouphead';
       const lab = document.createElement('div'); lab.className = 'v14-grouplabel'; lab.textContent = g.cfg.label;
@@ -13113,10 +14298,12 @@ function buildList(cfg){
       to.addEventListener('change', () => { state.to = to.value || null; recompute(false); });
     }
   });
-  const dnote = document.createElement('p');
-  dnote.className = 'v14-drawer-note'; dnote.style.display = 'none';
-  dnote.textContent = 'Esta tabela tem colunas com muitas variações — use a busca da barra para localizar valores específicos.';
-  dbody.appendChild(dnote);
+  if (dbody){
+    dnote = document.createElement('p');
+    dnote.className = 'v14-drawer-note'; dnote.style.display = 'none';
+    dnote.textContent = 'Esta tabela tem colunas com muitas variações — use a busca da barra para localizar valores específicos.';
+    dbody.appendChild(dnote);
+  }
 
   function clearAll(){
     state.search = ''; search.value = '';
@@ -13307,17 +14494,19 @@ function buildList(cfg){
       ? total + (total === 1 ? ' registro' : ' registros')
       : visible + ' de ' + total + ' registros';
     countEl.textContent = countTxt;
-    dcount.textContent = countTxt;
+    if (dcount) dcount.textContent = countTxt;
     renderChips();
     const hasFilter = !!(state.search || state.sets.some(s => s.size) || state.from || state.to);
     clearBtn.classList.toggle('show', hasFilter);
-    dclear.style.display = hasFilter ? '' : 'none';
+    if (dclear) dclear.style.display = hasFilter ? '' : 'none';
     const n = activeFilterCount();
-    badge.textContent = n ? String(n) : '';
-    badge.style.display = n ? '' : 'none';
-    filterBtn.classList.toggle('on', n > 0);
+    if (filterBtn){
+      badge.textContent = n ? String(n) : '';
+      badge.style.display = n ? '' : 'none';
+      filterBtn.classList.toggle('on', n > 0);
+    }
     const anyFacet = groups.some(g => !g.skipped);
-    dnote.style.display = anyFacet ? 'none' : '';
+    if (dnote) dnote.style.display = anyFacet ? 'none' : '';
     empty.classList.toggle('show', total > 0 && visible === 0);
     markNowrap(dataRows);
     applyPills();
